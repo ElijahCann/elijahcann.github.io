@@ -1,0 +1,55 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  PROJECTS & PAPERS
+#  The top 3 appear on the Projects tile, so keep your best three first.
+#  With more than 3, an "All projects" link appears automatically.
+#
+#  To add one, copy a block (from "- title:" down) and paste it where you want it.
+#
+#    summary:  one line, shown in the lists
+#    year:     leave empty to hide
+#    body:     the project's panel. Blank line between paragraphs.
+#              You can use **bold**, *italics* and [links](https://example.com).
+#    links:    optional buttons at the bottom, e.g.
+#                links:
+#                  - PDF: https://…
+#                  - Code: https://github.com/…
+#
+#  Each project gets its own shareable link, made from its title,
+#  e.g. yoursite/#word-association-therapy-app
+#  Papers go here too, tagged "Paper".
+# ─────────────────────────────────────────────────────────────────────────────
+
+- title: Judge reliability in honesty benchmarks
+  summary: Does LLM-judge error undermine the MASK benchmark?
+  year: 2026
+  tags: [AI safety, Methodology, Write-up in progress]
+  body: |
+    Tested whether judge error undermines the validity of MASK, a leading LLM honesty benchmark, through a pre-registered study; using 600 blind hand labels and rerun noise, found judge choice shifts scores (p=0.0002), but metric and token-cap choices move them up to 10× more, so reporting these choices is vital for model honesty comparisons.
+
+    Stress-tested my findings by auditing my labels and simulating 20% labeller noise, reporting which claims weakened.
+
+- title: Data-centre network simulator
+  summary: Discrete-event simulation of data-centre networks # TODO: not in CV
+  year: 2026
+  tags: [C++, Simulation, Networks]
+  body: | # TODO:
+
+- title: Word-association therapy app
+  summary: Helping people with aphasia rebuild word connections
+  year: 2026
+  tags: [Healthcare, Data, Web]
+  body: |
+    Built a data pipeline cleaning and restructuring a word-association dataset (12,000+ cue words, ~1.2M associations) into SQL/JSON, powering a clinically deployed web-app generating millions of practice questions for 150+ aphasic patients.
+
+- title: Educational LL(1) compiler
+  summary: A teaching compiler used in school classrooms
+  year: 2025
+  tags: [C++, Compilers, Education]
+  body: |
+    Built an LL(1) compiler with a custom C-inspired grammar in C++, implementing static typing, semantic analysis and constant folding; adopted by a CS teacher as a teaching aid for classes of 30.
+
+- title: Fast Multipole N-body simulation
+  summary: Gravity simulation in C++, about 200× faster # TODO: not in CV
+  year: 2026
+  tags: [C++, Simulation, Algorithms]
+  body: | # TODO: 

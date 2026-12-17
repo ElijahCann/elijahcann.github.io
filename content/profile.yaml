@@ -1,0 +1,74 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  YOUR PROFILE
+#  Edit the text; keep the labels (the bit before the colon) as they are.
+#  Text under a ">" or "|" just needs to stay indented by two spaces.
+#  Lines starting with # are notes and are ignored.
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: Elijah Cann
+
+# One line under your name.
+tagline: >
+  AI safety through verification · Maths & Computing at Imperial
+
+# Shown in the pill beside your name.
+location: London
+
+# The line on the Contact tile.
+open_to: >
+  Open to AI safety research roles & collaborations
+
+# Write your email with [at] and [dot] so bots scanning the code can't read it.
+# The site turns it back into a normal address for visitors.
+email: e.a.cann72+website [at] gmail [dot] com
+
+github: ElijahCann        # just the username
+linkedin: elijah-cann     # the part after linkedin.com/in/
+
+# Your CV and photo. Put the files in this content folder.
+# Leave photo empty to show your initials instead.
+cv: content/cv.pdf
+photo: content/ElijahHeadshot.png
+
+
+# ── About ────────────────────────────────────────────────────────────────────
+
+about:
+  # On the About tile (keep it to one or two sentences).
+  teaser: >
+    I am researching what can be proved about opaque systems.
+    Outside of that, I enjoy parkour, through-hiking and fantasy world-building.
+
+  # The About panel. Leave a blank line between paragraphs.
+  # You can use **bold**, *italics* and [links](https://example.com).
+  bio: |
+    I think the AI race cannot stop until all parties 
+    can trust that a treaty is being followed, so I aim to prove procedures 
+    implemented in a possible treaty would catch cheating. I study Maths & 
+    Computing at Imperial College London and research AI compute
+    verification part time: how we can check claims about what AI
+    hardware is being used for, and what mathematical guarantees we can place
+    on those checks.
+  
+    In autumn 2026 I was a research resident at Impact First. I tested whether
+    LLM-judge error undermines MASK, a leading honesty benchmark. I found that the
+    choice of judge did shift scores, but that the choice of token cap and metric
+    moved them by up to ten times as much, so it is important that these choices
+    are reported.
+  
+    Before that, I spent a summer at Durham University working on high-performance
+    computing, where I built a public demo simulating how data moves between 
+    processors and memory in a cluster modelled on the COSMA supercomputer, 
+    and created an MCP server for querying COSMA. I also have a strong interest in
+    quantum complexity theory, and wrote a research project on the efficacy of 
+    representation theory as a tool to explain quantum advantage. In sixth form,
+    I founded both a Computer Science society and a Quantum Computing society, 
+    where I ran workshops on AI safety.
+
+  skills: [C++, Python, Inspect, MCP, LLM evaluations, Experiment design,
+  HPC, Quantum computing]
+
+  outside_work: |
+    I do parkour weekly with Imperial parkour society; enjoy through-hiking and 
+    most recently did the Camino de Santiago; and develop a fantasy world
+    in my spare time.
