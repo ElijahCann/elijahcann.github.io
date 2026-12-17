@@ -14,7 +14,8 @@ assets/js/hero.js           Topographic-lines animation in the name tile
 assets/cv.pdf               CV linked from the grid and the Work panel
 assets/og-image.png         Link-preview image (1200×630)
 assets/apple-touch-icon.png iOS home-screen icon
-assets/favicon.svg
+assets/favicon-*.png        Tab icons (plus favicon.ico at the root)
+tools/make_images.py        Regenerates the preview image + icons (needs Pillow)
 .nojekyll                   Tells GitHub Pages to serve files untouched
 ```
 
