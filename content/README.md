@@ -5,7 +5,7 @@ the HTML, CSS or JavaScript.
 
 | To change…                                             | Edit                 |
 |--------------------------------------------------------|----------------------|
-| Name, tagline, location, Open to, email                | `profile.yaml`       |
+| Name, tagline, Open to, email                          | `profile.yaml`       |
 | GitHub / LinkedIn, CV file, photo                      | `profile.yaml`       |
 | About tile teaser, bio, skills, outside work           | `profile.yaml` → `about:` |
 | Jobs and education                                     | `work.yaml`          |

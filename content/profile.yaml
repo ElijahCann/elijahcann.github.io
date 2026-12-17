@@ -7,16 +7,15 @@
 
 name: Elijah Cann
 
-# One line under your name.
-tagline: >
-  AI safety through verification · Maths & Computing at Imperial
+# Under your name. Each line here is its own line on the site.
+tagline: |
+  Cryptography and complexity theory for AI safety
+  Maths & Computing student at Imperial, London
 
-# Shown in the pill beside your name.
-location: London
-
-# The line on the Contact tile.
+# The text on the Contact tile.
 open_to: >
-  Open to AI safety research roles & collaborations
+  If you think about compute verification, proof systems or AI treaties, I'd love to
+  hear from you.
 
 # Write your email with [at] and [dot] so bots scanning the code can't read it.
 # The site turns it back into a normal address for visitors.
@@ -28,7 +27,7 @@ linkedin: elijah-cann     # the part after linkedin.com/in/
 # Your CV and photo. Put the files in this content folder.
 # Leave photo empty to show your initials instead.
 cv: content/cv.pdf
-photo: content/ElijahHeadshot.png
+photo: content/ElijahHeadshot.jpg
 
 
 # ── About ────────────────────────────────────────────────────────────────────
