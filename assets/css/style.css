@@ -1,0 +1,432 @@
+/* ==========================================================================
+   Design tokens
+   ========================================================================== */
+:root {
+  --bg: #f1f0ec;
+  --tile: #ffffff;
+  --text: #141414;
+  --muted: #6f6d68;
+  --border: #e3e1db;
+  /* One accent per mode, used for everything: glow, dots, Now pulse, Contact tile. */
+  --accent: #9b72f8;
+  --accent-text: #6d28d9;  /* only for accent-coloured TEXT: --accent is too light to read on white */
+  --accent-fill: #9b72f8;  /* Contact tile = the accent */
+  --accent-ink: #141414;   /* text on the Contact tile (5.4:1) */
+  --glow-edge: 80%;        /* edge-light strength */
+  --glow-wash: 14%;        /* spotlight strength; lavender on white needs more than on black */
+
+  --font-sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", monospace;
+
+  --radius: 20px;
+  --gap: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d0d0f;
+    --tile: #161619;
+    --text: #f0efe9;
+    --muted: #8e8c86;
+    --border: #25252a;
+    --accent: #a78bfa;     /* lighter violet reads better on near-black */
+    --accent-text: #a78bfa;
+    --accent-fill: #7c3aed;
+    --accent-ink: #ffffff;
+    --glow-edge: 50%;
+    --glow-wash: 8%;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d0d0f;
+  --tile: #161619;
+  --text: #f0efe9;
+  --muted: #8e8c86;
+  --border: #25252a;
+  --accent: #a78bfa;
+  --accent-text: #a78bfa;
+  --accent-fill: #7c3aed;
+  --accent-ink: #ffffff;
+  --glow-edge: 50%;
+  --glow-wash: 8%;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color .25s, color .25s;
+}
+
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+.mono { font-family: var(--font-mono); font-size: .8rem; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.label {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-mono); font-size: .72rem; font-weight: 500;
+  text-transform: uppercase; letter-spacing: .1em; color: var(--muted);
+}
+
+/* ==========================================================================
+   Bento grid
+   ========================================================================== */
+.bento {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: var(--gap);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: minmax(190px, auto);
+  gap: var(--gap);
+  min-height: calc(100vh - 56px);
+  /* The grid behaves like UI, not a document: arrow cursor, no text selection.
+     Clickable things opt back into the pointer; dialogs stay selectable. */
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Desktop:  intro  intro  about  about
+             intro  intro  now    contact
+             work   work   proj   proj
+             github linkin cv     cv      */
+.t-intro    { grid-column: span 2; grid-row: span 2; }
+.t-about, .t-work, .t-projects, .t-cv { grid-column: span 2; }
+
+@media (max-width: 1000px) {
+  .bento { grid-template-columns: repeat(2, 1fr); min-height: 0; }
+  .t-intro { min-height: 420px; }
+}
+@media (max-width: 600px) {
+  :root { --gap: 10px; --radius: 16px; }
+  .bento { grid-template-columns: 1fr; padding: 16px; }
+  .t-intro, .t-about, .t-work, .t-projects, .t-cv { grid-column: auto; grid-row: auto; }
+  .t-intro { min-height: 72vh; }
+}
+
+/* ==========================================================================
+   Tiles
+   ========================================================================== */
+.tile {
+  position: relative;
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 22px;
+  background: var(--tile);
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--border); /* resting border, drawn inside so the glow ring can sit over it */
+  border-radius: var(--radius);
+  overflow: hidden;
+  text-align: left;
+  text-decoration: none;
+  transition: transform .25s cubic-bezier(.2,.8,.2,1), border-color .25s, background-color .25s;
+  animation: rise .6s cubic-bezier(.2,.8,.2,1) backwards;
+}
+/* staggered entrance */
+.tile:nth-child(2) { animation-delay: .05s; }
+.tile:nth-child(3) { animation-delay: .1s; }
+.tile:nth-child(4) { animation-delay: .15s; }
+.tile:nth-child(5) { animation-delay: .2s; }
+.tile:nth-child(6) { animation-delay: .25s; }
+.tile:nth-child(7) { animation-delay: .3s; }
+.tile:nth-child(8) { animation-delay: .35s; }
+.tile:nth-child(9) { animation-delay: .4s; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.985); } }
+
+/* Cursor glow — Hyperplexed's card effect (codepen.io/Hyperplexed/pen/MWQeYLW),
+   tinted with the accent. --mx/--my are set on every tile from one grid-wide
+   pointer, so the edge light spills into neighbouring tiles. */
+.tile { --glow: var(--accent); }
+
+/* inner wash: only on the tile under the cursor (source: 800px, 6%, z 3) */
+.tile::before {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(800px circle at var(--mx, -999px) var(--my, -999px),
+              color-mix(in srgb, var(--glow) var(--glow-wash), transparent), transparent 40%);
+  opacity: 0; transition: opacity .5s;
+}
+.tile:hover::before,
+.tile:focus-visible::before,
+.tile:has(:focus-visible)::before { opacity: 1; }
+.tile:focus-visible { outline: none; } /* the edge glow is the focus ring */
+
+/* edge light on every tile (source: 600px, 40%), masked to the 1px border ring
+   instead of the source's inset content panel, so tiles need no wrapper div */
+.tile::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  border-radius: inherit; padding: 1px;
+  background: radial-gradient(600px circle at var(--mx, -999px) var(--my, -999px),
+              color-mix(in srgb, var(--glow) var(--glow-edge), transparent), transparent 40%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask-composite: exclude;
+  opacity: 0; transition: opacity .5s;
+}
+.bento.glow-on .tile::after { opacity: 1; }
+
+button.tile, a.tile { cursor: pointer; }
+button.tile:hover, a.tile:hover { transform: translateY(-3px); }
+
+.more {
+  position: absolute; top: 18px; right: 20px;
+  font-size: 1.1rem; color: var(--muted);
+  transition: transform .25s, color .25s;
+}
+.tile:hover .more { transform: translate(2px, -2px) rotate(0deg) scale(1.15); color: var(--accent-text); }
+
+/* Intro */
+.t-intro { justify-content: flex-end; padding: 32px; }
+.field { position: absolute; inset: 0; width: 100%; height: 100%; }
+.intro-fade {
+  position: absolute; inset: auto 0 0 0; height: 55%;
+  background: linear-gradient(to top, var(--tile) 25%, transparent);
+  pointer-events: none;
+}
+.intro-content { position: relative; z-index: 1; }
+/* Name size follows the TILE width (container units), leaving room for the
+   location pill, so the two stay on one line. "Elijah Cann" ≈ 4.96em wide in
+   Geist 600; ~140px is reserved for the pill + gap. */
+.t-intro { container-type: inline-size; }
+.name-row {
+  --name-size: clamp(2.4rem, calc((100cqw - 140px) / 5), 6.2rem);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+}
+.intro-loc {
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  padding: 5px 12px 5px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+  font-size: .95rem; font-weight: 500; color: var(--text);
+}
+.intro-loc svg { width: 14px; height: 14px; fill: var(--accent-text); }
+/* align-items: center lands the pill on the middle of the capitals: with
+   line-height .95, Geist's line-box centre and cap-height centre coincide
+   (both 0.475em from the top), so no offset is needed and wrapping is safe. */
+/* Then nudge down to the centre of the lowercase letters (x-height 0.534em →
+   centre 0.267em above baseline, vs cap centre 0.355em): 0.088em of the name. */
+.intro-loc { transform: translateY(calc(0.088 * var(--name-size))); }
+@media (max-width: 600px) {
+  .name-row { --name-size: clamp(2.6rem, 15cqw, 3.4rem); flex-direction: column; align-items: flex-start; gap: 12px; }
+  .intro-loc { transform: none; }
+}
+.t-intro h1 {
+  margin: 0;
+  font-size: var(--name-size);
+  font-weight: 600;
+  line-height: .95;
+  letter-spacing: -0.045em;
+}
+.tagline { margin: 14px 0 0; color: var(--muted); font-size: 1.05rem; }
+
+/* About */
+.teaser { margin: 0; font-size: 1.15rem; line-height: 1.5; max-width: 40ch; }
+
+/* Now */
+.pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); position: relative; }
+.pulse::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--accent);
+  animation: ping 1.8s cubic-bezier(0,0,.2,1) infinite;
+}
+@keyframes ping { 75%, 100% { transform: scale(2.6); opacity: 0; } }
+.now-text { margin: auto 0 0; font-size: 1.1rem; line-height: 1.4; }
+
+/* Work list: same row rhythm as Projects, rows share the tile's height */
+.mini-list { list-style: none; margin: 4px 0 0; padding: 0; flex: 1; display: flex; flex-direction: column; }
+.mini-list li {
+  flex: 1; min-height: 64px;
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  border-top: 1px solid var(--border);
+}
+.mini-list li .mono { color: var(--muted); }
+
+/* Projects */
+.project-list { list-style: none; margin: 4px 0 0; padding: 0; flex: 1; display: flex; flex-direction: column; }
+.project-list li { flex: 1; border-top: 1px solid var(--border); }
+.project-list button {
+  width: 100%; height: 100%; min-height: 64px;
+  display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 12px;
+  background: none; border: 0; padding: 12px 0; text-align: left; cursor: pointer;
+}
+.p-num { color: var(--muted); }
+.p-body strong { display: block; font-weight: 500; font-size: 1.15rem; transition: color .2s; }
+.p-body span { color: var(--muted); font-size: .92rem; }
+.p-arrow { color: var(--muted); transition: transform .25s, color .25s; }
+.project-list button:hover .p-body strong,
+.project-list button:hover .p-arrow { color: var(--accent-text); }
+.project-list button:hover .p-arrow { transform: translateX(5px); }
+.project-list--full { margin-top: 8px; }
+.project-list--full button { grid-template-columns: 36px 1fr auto auto; }
+.project-list--full li:last-child { border-bottom: 1px solid var(--border); }
+.p-year { color: var(--muted); }
+
+.see-all {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 8px;
+  margin-top: 4px; padding: 0; background: none; border: 0; cursor: pointer;
+  font-weight: 500; color: var(--text);
+}
+.see-all .mono { color: var(--muted); }
+.see-all:hover, .see-all:hover .p-arrow { color: var(--accent-text); }
+.see-all:hover .p-arrow { transform: translateX(5px); }
+.see-all[hidden] { display: none; }
+
+/* Contact */
+.t-contact { --glow: #ffffff; background: var(--accent-fill); box-shadow: inset 0 0 0 1px var(--accent-fill); color: var(--accent-ink); }
+.t-contact, .t-contact .label, .t-contact .open-to,
+.contact-link, .contact-link:visited, .contact-link:hover { color: var(--accent-ink); }
+.t-contact .label { opacity: .8; }
+.t-contact:hover { transform: translateY(-3px); }
+.open-to { margin: 0; font-size: .92rem; line-height: 1.4; opacity: .85; }
+/* The link covers the whole tile; the copy button sits above it. */
+.contact-link { margin-top: auto; text-decoration: none; }
+.contact-link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.contact-link:focus-visible { outline: none; }
+.contact-cta { font-size: 1.6rem; font-weight: 500; letter-spacing: -0.02em; }
+.copy-email {
+  position: absolute; top: 16px; right: 16px; z-index: 4;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px; border-radius: 999px; cursor: pointer;
+  background: none; color: var(--accent-ink);
+  border: 1px solid color-mix(in srgb, var(--accent-ink) 35%, transparent);
+  font-family: var(--font-mono); font-size: .72rem;
+  transition: background-color .2s, border-color .2s;
+}
+.copy-email:hover { background: color-mix(in srgb, var(--accent-ink) 12%, transparent); border-color: var(--accent-ink); }
+.copy-email:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.copy-email svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.contact-cta span { display: inline-block; transition: transform .25s; }
+.t-contact:hover .contact-cta span { transform: translateX(6px); }
+
+/* Social (GitHub / LinkedIn) */
+.t-social { justify-content: space-between; }
+.social-icon {
+  width: 44px; height: 44px; fill: var(--text);
+  transition: fill .25s, transform .35s cubic-bezier(.2,.8,.2,1);
+}
+.t-social:hover .social-icon { fill: var(--accent); transform: scale(1.08) rotate(-4deg); }
+.social-text strong { display: block; font-size: 1.6rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; }
+.social-text span { color: var(--muted); font-family: var(--font-mono); font-size: .85rem; }
+
+/* Theme toggle (footer) */
+.theme-toggle {
+  display: grid; place-items: center;
+  width: 34px; height: 34px; padding: 0;
+  background: none; border: 1px solid var(--border); border-radius: 50%;
+  cursor: pointer; color: var(--muted);
+}
+.theme-toggle:hover { color: var(--text); border-color: var(--text); }
+.theme-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.theme-toggle .icon-moon { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-moon { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle .icon-sun { display: none; }
+  :root:not([data-theme="light"]) .theme-toggle .icon-moon { display: block; }
+}
+
+/* Footer */
+.site-footer {
+  cursor: default; -webkit-user-select: none; user-select: none;
+  max-width: 1240px; margin: 0 auto; padding: 8px 22px 28px;
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  color: var(--muted); font-size: .85rem;
+}
+
+/* ==========================================================================
+   Expanded panels (dialogs)
+   ========================================================================== */
+.panel {
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 32px;
+  background: var(--tile); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: 0 30px 80px -20px rgba(0,0,0,.35);
+}
+/* Only real content is selectable: no stray highlight on whitespace,
+   labels, or the close button. */
+.panel { -webkit-user-select: none; user-select: none; }
+.panel :is(h2, h3, h4, p, li) { -webkit-user-select: text; user-select: text; }
+.panel[open] { animation: grow .4s cubic-bezier(.2,.8,.2,1); }
+.panel::backdrop { background: color-mix(in srgb, var(--bg) 60%, transparent); backdrop-filter: blur(6px); }
+.panel[open]::backdrop { animation: fade .3s ease; }
+@keyframes grow { from { opacity: 0; transform: scale(.6); } }
+@keyframes fade { from { opacity: 0; } }
+
+.panel h2 { font-size: 2rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; margin: 10px 0 20px; }
+.panel p { margin: 0 0 16px; }
+.panel .panel-foot { margin: 20px 0 0; }
+.link-sep { margin: 0 10px; color: var(--muted); }
+.panel a { color: var(--accent-text); font-weight: 500; text-decoration: none; }
+.panel a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.panel-close {
+  position: absolute; top: 16px; right: 16px;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: none; border: 1px solid var(--border);
+  font-size: 1.3rem; line-height: 1; cursor: pointer; color: var(--muted);
+}
+.panel-close:hover,
+.panel-close:focus-visible { color: var(--accent-text); border-color: var(--accent-text); outline: none; }
+.panel:focus { outline: none; }
+
+.tag-list { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 0 16px; }
+.tag-list li { font-size: .82rem; padding: 3px 12px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); }
+
+.timeline { list-style: none; margin: 0; padding: 0; }
+.tl-heading {
+  margin: 28px 0 8px; font-family: var(--font-mono); font-size: .72rem; font-weight: 500;
+  text-transform: uppercase; letter-spacing: .1em; color: var(--muted);
+}
+#work-all > .tl-heading:first-child { margin-top: 4px; }
+.tl-earlier { margin: 8px 0 4px; font-size: .9rem; font-weight: 500; color: var(--muted); }
+.timeline-compact { list-style: none; margin: 0; padding: 0; }
+.timeline-compact li {
+  display: flex; justify-content: space-between; gap: 16px;
+  padding: 8px 0; border-top: 1px solid var(--border); font-size: .95rem;
+}
+.timeline-compact .mono { color: var(--muted); white-space: nowrap; }
+.timeline .at a, .timeline-compact a { color: inherit; font-weight: inherit; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
+.timeline .at a:hover, .timeline-compact a:hover { color: var(--accent-text); }
+.timeline li { display: grid; grid-template-columns: 130px 1fr; gap: 16px; padding: 16px 0; border-top: 1px solid var(--border); }
+.timeline .mono { color: var(--muted); padding-top: 3px; }
+.timeline h3 { margin: 0 0 4px; font-size: 1.05rem; font-weight: 500; }
+.timeline .at { color: var(--muted); font-weight: 400; }
+.timeline p { margin: 0; color: var(--muted); }
+@media (max-width: 600px) {
+  .panel { padding: 24px; }
+  .timeline li { grid-template-columns: 1fr; gap: 2px; }
+}
+
+/* ==========================================================================
+   Reduced motion
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* About panel header with photo */
+.panel-head { display: flex; align-items: center; gap: 20px; margin-bottom: 20px; }
+.panel-head h2 { margin-bottom: 0; }
+.avatar {
+  width: 88px; height: 88px; flex: none;
+  border-radius: 22px; object-fit: cover;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.avatar--placeholder {
+  display: grid; place-items: center;
+  background: var(--bg); color: var(--muted);
+  font-weight: 600; font-size: 1.6rem; letter-spacing: -0.03em;
+}
+@media (max-width: 600px) { .avatar { width: 64px; height: 64px; border-radius: 16px; } }
