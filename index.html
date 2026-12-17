@@ -4,8 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Elijah Cann</title>
-  <!-- TODO: one-sentence description (shown in search results and link previews) -->
-  <meta name="description" content="Personal website of Elijah Cann.">
+  <meta name="description" content="Elijah Cann: Maths &amp; Computing student at Imperial working on AI safety through verification.">
   <meta name="theme-color" content="#0d0d0f" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f1f0ec" media="(prefers-color-scheme: light)">
 
@@ -13,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://elijahcann.github.io/">
   <meta property="og:title" content="Elijah Cann">
-  <meta property="og:description" content="Personal website of Elijah Cann.">
+  <meta property="og:description" content="Elijah Cann: Maths &amp; Computing student at Imperial working on AI safety through verification.">
   <meta property="og:image" content="https://elijahcann.github.io/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -32,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=29">
+  <link rel="stylesheet" href="assets/css/style.css?v=30">
   <script>
     // Apply saved theme before paint to avoid a flash.
     try {
@@ -51,11 +50,9 @@
       <div class="intro-content">
         <div class="name-row">
           <h1>Elijah Cann</h1>
-          <!-- TODO: your city -->
-          <span class="intro-loc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>[City]</span>
+          <span class="intro-loc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>London</span>
         </div>
-        <!-- TODO: one line on what you do -->
-        <p class="tagline">[Your focus area] · [what you care about]</p>
+        <p class="tagline">AI safety through verification · Maths &amp; Computing at Imperial</p>
       </div>
     </section>
 
@@ -70,17 +67,18 @@
     <!-- NOW -->
     <div class="tile t-now">
       <span class="label"><span class="pulse" aria-hidden="true"></span>Now</span>
-      <!-- TODO: what you're currently focused on -->
-      <p class="now-text">Working on [current thing].</p>
+      <p class="now-text">Researching AI compute verification.</p>
     </div>
 
     <!-- CONTACT -->
     <div class="tile t-contact">
       <span class="label">Contact</span>
-      <!-- TODO: what you're open to -->
-      <p class="open-to">Open to [collaborations, research, roles]</p>
-      <!-- TODO: real email (the copy button reads it from this link) -->
-      <a class="contact-link" href="mailto:you@example.com">
+      <p class="open-to">Open to AI safety research roles &amp; collaborations</p>
+      <!-- Email is stored encoded so scraping bots can't read it; main.js decodes it
+           into a mailto: link on load. To change it, run in a browser console:
+             btoa('new@address.com'.split('').reverse().join(''))
+           and paste the result into data-e. -->
+      <a class="contact-link" href="#" data-e="bW9jLmxpYW1nQGV0aXNiZXcrMjdubmFjLmEuZQ==">
         <span class="contact-cta">Say hello <span aria-hidden="true">→</span></span>
       </a>
       <button class="copy-email" type="button" aria-label="Copy email address">
@@ -107,7 +105,6 @@
     </div>
 
     <!-- GITHUB -->
-    <!-- TODO: confirm GitHub username -->
     <a class="tile t-social" href="https://github.com/elijahcann" target="_blank" rel="noopener">
       <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
       <span class="social-text"><strong>GitHub</strong><span>@elijahcann</span></span>
@@ -115,10 +112,9 @@
     </a>
 
     <!-- LINKEDIN -->
-    <!-- TODO: real LinkedIn URL + handle -->
-    <a class="tile t-social" href="#" target="_blank" rel="noopener">
+    <a class="tile t-social" href="https://www.linkedin.com/in/elijah-cann" target="_blank" rel="noopener">
       <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
-      <span class="social-text"><strong>LinkedIn</strong><span>in/your-handle</span></span>
+      <span class="social-text"><strong>LinkedIn</strong><span>in/elijah-cann</span></span>
       <span class="more" aria-hidden="true">↗</span>
     </a>
 
@@ -181,9 +177,9 @@
 
   <div id="project-panels"></div>
 
-  <script src="assets/js/work.js?v=29" defer></script>
-  <script src="assets/js/projects.js?v=29" defer></script>
-  <script src="assets/js/main.js?v=29" defer></script>
-  <script src="assets/js/hero.js?v=29" defer></script>
+  <script src="assets/js/work.js?v=30" defer></script>
+  <script src="assets/js/projects.js?v=30" defer></script>
+  <script src="assets/js/main.js?v=30" defer></script>
+  <script src="assets/js/hero.js?v=30" defer></script>
 </body>
 </html>

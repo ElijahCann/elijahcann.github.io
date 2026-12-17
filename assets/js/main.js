@@ -324,13 +324,16 @@
     route(null); // direct link, e.g. yoursite/#about
   })();
 
-  // ---- Copy email (reads the address from the "Say hello" mailto link) ---
-  (function copyEmail() {
+  // ---- Email: decode (anti-scraping) + copy button ----------------------
+  // The address is stored base64-encoded and reversed in data-e, so it never
+  // appears in the page source as name@domain.
+  (function email() {
     var btn = document.querySelector('.copy-email');
     var link = document.querySelector('.contact-link');
-    if (!btn || !link) return;
+    if (!btn || !link || !link.dataset.e) return;
+    var email = atob(link.dataset.e).split('').reverse().join('');
+    link.href = 'mailto:' + email;
     var label = btn.querySelector('.copy-label');
-    var email = decodeURIComponent(link.getAttribute('href').replace(/^mailto:/, '').split('?')[0]);
     var timer;
     function done(ok) {
       label.textContent = ok ? 'Copied' : email;   // if copying fails, show it to copy by hand
