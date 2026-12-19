@@ -104,9 +104,8 @@ a:hover { color: var(--link-hover); }
 
 .eyebrow {
   color: var(--rose);
-  font-size: .82rem; font-weight: 600;
-  letter-spacing: .12em; text-transform: uppercase;
-  margin: 0 0 18px;
+  font-size: 1.05rem; font-weight: 500;
+  margin: 0 0 14px;
 }
 
 /* ---- Buttons ------------------------------------------------------------ */
@@ -222,8 +221,8 @@ a:hover { color: var(--link-hover); }
 .more:hover span { transform: translateX(3px); }
 
 .subhead {
-  font-size: .82rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
-  color: var(--muted); margin: 44px 0 14px;
+  font-size: 1.2rem; font-weight: 500; letter-spacing: -0.01em;
+  color: var(--heading); margin: 44px 0 16px;
 }
 
 /* Two columns: heading on the left, prose on the right (About) */
@@ -266,8 +265,8 @@ a:hover { color: var(--link-hover); }
 }
 button.card { cursor: pointer; }
 button.card:hover { border-color: var(--border-strong); background: var(--surface-2); transform: translateY(-3px); box-shadow: var(--shadow); }
-.card-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 40px; font-size: .8rem; }
-.card-tag { color: var(--rose); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.card-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 40px; font-size: .88rem; }
+.card-tag { color: var(--rose); font-weight: 500; font-size: .9rem; }
 .card-year { color: var(--faint); font-variant-numeric: tabular-nums; }
 .card h3 { font-size: 1.35rem; margin-bottom: 10px; }
 .card p { color: var(--muted); margin: 0 0 28px; }
@@ -330,7 +329,7 @@ button.card:hover .card-more span { transform: translateX(3px); }
 .footer-cols ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; align-content: start; }
 .footer-cols a { color: var(--muted); }
 .footer-cols a:hover { color: var(--heading); }
-.footer-label { color: var(--faint); font-size: .78rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 4px; }
+.footer-label { color: var(--heading); font-weight: 500; margin-bottom: 4px; }
 
 /* ==========================================================================
    Project panel
