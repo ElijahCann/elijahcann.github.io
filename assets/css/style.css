@@ -32,13 +32,21 @@
   --faint:       #859289;  /* grey1 */
   --link:        #83c092;  /* faded_aqua (dim_aqua is too dark for text here) */
   --link-hover:  #ebbcba;  /* rp_rose */
-  --rose:        #ebbcba;  /* rp_rose: eyebrows, highlights */
-  --love:        #eb6f92;  /* rp_love: focus rings, glows */
   --btn-bg:      #d3c6aa;  /* primary button: inverted ink */
   --btn-text:    #272f34;
   --btn-hover:   #ecdfc4;
   --topo-line:   #859289;  /* grey1: unlit contour lines */
   --topo-glow:   #eb6f92;  /* rp_love: contours near the cursor */
+  --eyebrow:     #ebbcba;  /* small labels: your name, "Get in touch" */
+  --underline:   #ebbcba;  /* nav + hero link underlines */
+  --focus:       #eb6f92;
+  --warm-glow:   #eb6f92;  /* soft glow in the contact band */
+  /* Project-card tags cycle through these (everrose "faded" family) */
+  --hue-1: #83c092;  /* aqua */
+  --hue-2: #e69875;  /* orange */
+  --hue-3: #bba7da;  /* bright_purple, lifted for contrast */
+  --hue-4: #7fbbb3;  /* blue */
+  --hue-5: #dbbc7f;  /* yellow */
   --shadow:      0 24px 60px -20px rgba(0, 0, 0, .55);
   color-scheme: dark;
 
@@ -60,14 +68,22 @@
   --muted:       #5f6b66;
   --faint:       #75806f;
   --link:        #3d7d5c;  /* dim_aqua, darkened */
-  --link-hover:  #b4506a;  /* rp_love, darkened */
-  --rose:        #b4506a;
-  --love:        #d6577b;
+  --link-hover:  #a95a28;  /* dim_orange, darkened */
   --btn-bg:      #2f383e;  /* bg */
   --btn-text:    #fbf8ef;
   --btn-hover:   #404c51;
   --topo-line:   #9aa79d;
-  --topo-glow:   #d6577b;
+  --topo-glow:   #5a93a2;  /* dim_blue */
+  --eyebrow:     #3c7584;  /* dim_blue, darkened */
+  --underline:   #d77f48;  /* dim_orange */
+  --focus:       #3c7584;
+  --warm-glow:   #dbbc7f;  /* faded_yellow: sunlit corner */
+  --warm-glow-strength: 30%;
+  --hue-1: #3d7d5c;  /* aqua   } everrose dim family, */
+  --hue-2: #a95a28;  /* orange } darkened to read on cream */
+  --hue-3: #7a62a6;  /* purple */
+  --hue-4: #3c7584;  /* blue */
+  --hue-5: #8a6a1f;  /* yellow */
   --shadow:      0 24px 60px -24px rgba(39, 47, 52, .25);
   color-scheme: light;
 }
@@ -95,15 +111,15 @@ h2 { font-size: clamp(1.9rem, 3.2vw, 2.6rem); }
 p { margin: 0 0 1em; }
 a { color: var(--link); text-decoration: none; transition: color .15s, border-color .15s; }
 a:hover { color: var(--link-hover); }
-:focus-visible { outline: 2px solid var(--love); outline-offset: 3px; border-radius: 4px; }
-::selection { background: color-mix(in srgb, var(--love) 35%, transparent); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+::selection { background: color-mix(in srgb, var(--hue-1) 30%, transparent); }
 
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 clamp(20px, 4vw, 40px); }
 .skip { position: absolute; left: -999px; top: 8px; z-index: 100; background: var(--btn-bg); color: var(--btn-text); padding: 8px 14px; border-radius: var(--radius-small); }
 .skip:focus { left: 8px; }
 
 .eyebrow {
-  color: var(--rose);
+  color: var(--eyebrow);
   font-size: 1.05rem; font-weight: 500;
   margin: 0 0 14px;
 }
@@ -143,7 +159,7 @@ a:hover { color: var(--link-hover); }
 .nav-links a:hover, .nav-links a.is-active { color: var(--heading); }
 .nav-links a::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1.5px;
-  background: var(--rose); transform: scaleX(0); transform-origin: left; transition: transform .25s;
+  background: var(--underline); transform: scaleX(0); transform-origin: left; transition: transform .25s;
 }
 .nav-links a.is-active::after { transform: scaleX(1); }
 .nav-end { display: flex; align-items: center; gap: 12px; }
@@ -199,7 +215,7 @@ a:hover { color: var(--link-hover); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 36px; align-items: center; }
 .hero-links { list-style: none; padding: 0; margin: 32px 0 0; display: flex; flex-wrap: wrap; gap: 24px; font-size: .95rem; }
 .hero-links a { color: var(--muted); border-bottom: 1px solid var(--border-strong); padding-bottom: 2px; }
-.hero-links a:hover { color: var(--heading); border-color: var(--rose); }
+.hero-links a:hover { color: var(--heading); border-color: var(--underline); }
 
 @media (max-width: 720px) {
   .hero { min-height: auto; padding: 56px 0 72px; }
@@ -266,7 +282,11 @@ a:hover { color: var(--link-hover); }
 button.card { cursor: pointer; }
 button.card:hover { border-color: var(--border-strong); background: var(--surface-2); transform: translateY(-3px); box-shadow: var(--shadow); }
 .card-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 40px; font-size: .88rem; }
-.card-tag { color: var(--rose); font-weight: 500; font-size: .9rem; }
+.card-tag { color: var(--hue-1); font-weight: 500; font-size: .9rem; }
+.cards > li:nth-child(5n+2) .card-tag { color: var(--hue-2); }
+.cards > li:nth-child(5n+3) .card-tag { color: var(--hue-3); }
+.cards > li:nth-child(5n+4) .card-tag { color: var(--hue-4); }
+.cards > li:nth-child(5n+5) .card-tag { color: var(--hue-5); }
 .card-year { color: var(--faint); font-variant-numeric: tabular-nums; }
 .card h3 { font-size: 1.35rem; margin-bottom: 10px; }
 .card p { color: var(--muted); margin: 0 0 28px; }
@@ -308,7 +328,7 @@ button.card:hover .card-more span { transform: translateX(3px); }
 .contact { background: var(--bg-deep); position: relative; overflow: hidden; border-top: 1px solid var(--border); }
 .contact::before {
   content: ""; position: absolute; right: -10%; bottom: -60%; width: 60%; aspect-ratio: 1;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--love) 14%, transparent), transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--warm-glow) var(--warm-glow-strength, 14%), transparent), transparent);
   pointer-events: none;
 }
 .contact-inner { position: relative; }
