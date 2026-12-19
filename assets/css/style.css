@@ -41,6 +41,7 @@
   --underline:   #ebbcba;  /* nav + hero link underlines */
   --focus:       #eb6f92;
   --warm-glow:   #eb6f92;  /* soft glow in the contact band */
+  --glow-edge:   85%;      /* project-card border light strength */
   /* Content hues (project tags). Everrose's red, yellow, azure and purple,
      all set to one lightness and saturation (OKLCH L .80, C .075) so they
      read as a family. Green/aqua is kept for links only. */
@@ -80,6 +81,7 @@
   --focus:       #376f95;
   --warm-glow:   #dbbc7f;  /* faded_yellow: sunlit corner */
   --warm-glow-strength: 30%;
+  --glow-edge:   100%;
   /* Same four hues at OKLCH L .52, C .085: dark enough to read on cream */
   --hue-1: #945455;  /* red */
   --hue-2: #806429;  /* yellow */
@@ -283,12 +285,32 @@ a:hover { color: var(--link-hover); }
 button.card { cursor: pointer; }
 button.card:hover { border-color: var(--border-strong); background: var(--surface-2); transform: translateY(-3px); box-shadow: var(--shadow); }
 .card-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 40px; font-size: .88rem; }
-/* content.js gives each tag a hue from its text, so a tag keeps its colour */
-.card-tag { font-weight: 500; font-size: .9rem; color: var(--muted); }
-.card-tag.hue-1 { color: var(--hue-1); }
-.card-tag.hue-2 { color: var(--hue-2); }
-.card-tag.hue-3 { color: var(--hue-3); }
-.card-tag.hue-4 { color: var(--hue-4); }
+/* Each card takes a hue by position (content.js adds hue-1…4 in turn);
+   it colours the tag and the card's border light. */
+.cards > li { --card-hue: var(--muted); }
+.cards > li.hue-1 { --card-hue: var(--hue-1); }
+.cards > li.hue-2 { --card-hue: var(--hue-2); }
+.cards > li.hue-3 { --card-hue: var(--hue-3); }
+.cards > li.hue-4 { --card-hue: var(--hue-4); }
+.card-tag { font-weight: 500; font-size: .9rem; color: var(--card-hue); }
+
+/* Border light: follows the cursor along the card edges only, nothing inside.
+   --mx/--my are set on every card from one pointer over the whole grid (main.js),
+   so the light carries across the gaps. After Hyperplexed's card glow
+   (codepen.io/Hyperplexed/pen/MWQeYLW), masked to the 1px border ring. */
+.card { position: relative; }
+.card::after {
+  content: ""; position: absolute; inset: -1px; pointer-events: none;
+  border-radius: inherit; padding: 1px;
+  background: radial-gradient(500px circle at var(--mx, -999px) var(--my, -999px),
+              color-mix(in srgb, var(--card-hue) var(--glow-edge), transparent), transparent 40%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask-composite: exclude;
+  opacity: 0; transition: opacity .5s;
+}
+.cards.glow-on .card::after { opacity: 1; }
 .card-year { color: var(--faint); font-variant-numeric: tabular-nums; }
 .card h3 { font-size: 1.35rem; margin-bottom: 10px; }
 .card p { color: var(--muted); margin: 0 0 28px; }

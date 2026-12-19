@@ -57,6 +57,45 @@
     }, { rootMargin: '0px 0px -8% 0px' });
     document.querySelectorAll('.reveal').forEach(function (n) { reveal.observe(n); });
 
+    // ---- Project card border light -----------------------------------------
+    // One pointer position drives every card, so the light flows across the gaps
+    // between them. It trails the cursor slightly for smoothness.
+    (function borderLight() {
+      var grid = document.getElementById('project-cards');
+      var cards = grid.querySelectorAll('.card');
+      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var target = { x: 0, y: 0 }, pos = { x: 0, y: 0 };
+      var frame = null, primed = false;
+      var EASE = reduceMotion ? 1 : 0.2;
+
+      function paint() {
+        pos.x += (target.x - pos.x) * EASE;
+        pos.y += (target.y - pos.y) * EASE;
+        cards.forEach(function (card) {
+          var r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', (pos.x - r.left) + 'px');
+          card.style.setProperty('--my', (pos.y - r.top) + 'px');
+        });
+        var settled = Math.abs(target.x - pos.x) < 0.5 && Math.abs(target.y - pos.y) < 0.5;
+        frame = settled ? null : requestAnimationFrame(paint);
+      }
+      grid.addEventListener('pointermove', function (e) {
+        if (e.pointerType === 'touch') return;
+        target.x = e.clientX; target.y = e.clientY;
+        if (!primed) { pos.x = target.x; pos.y = target.y; primed = true; } // no swoop-in from 0,0
+        grid.classList.add('glow-on');
+        if (!frame) frame = requestAnimationFrame(paint);
+      });
+      grid.addEventListener('pointerleave', function () {
+        grid.classList.remove('glow-on');
+        primed = false;
+      });
+      // Cards move under a stationary cursor when the page scrolls or a card lifts.
+      window.addEventListener('scroll', function () {
+        if (primed && !frame) frame = requestAnimationFrame(paint);
+      }, { passive: true });
+    })();
+
     // ---- Project panel + URL routing ---------------------------------------
     // Each project opens at #<project-slug>, so it can be linked to directly and
     // the Back button closes it. Section links (#about etc.) just scroll.
