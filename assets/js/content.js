@@ -91,12 +91,9 @@
   function renderProfile(p) {
     var about = p.about || {};
     document.querySelectorAll('[data-field="name"]').forEach(function (n) { n.textContent = str(p.name); });
-    // Tagline: the first line is the headline, any further lines go underneath.
-    var lines = str(p.tagline).split('\n').map(str).filter(Boolean);
-    setText('[data-field="tagline-main"]', lines[0] || p.name);
-    var sub = $('[data-field="tagline-sub"]');
-    sub.textContent = lines.slice(1).join(' · ');
-    sub.hidden = !sub.textContent;
+    // Hero heading: built by hero-variants.js (temporary) from name + tagline.
+    window.SiteProfile = p;
+    if (window.renderHeroVariant) window.renderHeroVariant();
     setText('[data-field="open_to"]', plain(p.open_to));
     paragraphs(about.teaser, $('#about-teaser'));
 
