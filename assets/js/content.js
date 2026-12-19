@@ -185,6 +185,13 @@
   }
 
   // ---- Projects -----------------------------------------------------------
+  // The same tag text always gets the same colour (one of 4 hues in style.css).
+  function hueFor(text) {
+    var h = 0, t = str(text).toLowerCase();
+    for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0;
+    return h % 4 + 1;
+  }
+
   function linksOf(p) {
     // Accepts  - PDF: https://…   or   - { label: PDF, url: https://… }   or  link: { … }
     var raw = list(p.links).concat(p.link ? [p.link] : []);
@@ -217,7 +224,8 @@
       var card = el(hasBody ? 'button' : 'div', 'card');
       if (hasBody) card.dataset.open = p._slug;
       var meta = el('div', 'card-meta');
-      meta.appendChild(el('span', 'card-tag', str(list(p.tags)[0])));
+      var tag = str(list(p.tags)[0]);
+      meta.appendChild(el('span', 'card-tag hue-' + hueFor(tag), tag));
       meta.appendChild(el('span', 'card-year', str(p.year)));
       card.appendChild(meta);
       card.appendChild(el('h3', null, str(p.title)));

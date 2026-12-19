@@ -41,12 +41,13 @@
   --underline:   #ebbcba;  /* nav + hero link underlines */
   --focus:       #eb6f92;
   --warm-glow:   #eb6f92;  /* soft glow in the contact band */
-  /* Project-card tags cycle through these (everrose "faded" family) */
-  --hue-1: #83c092;  /* aqua */
-  --hue-2: #e69875;  /* orange */
-  --hue-3: #bba7da;  /* bright_purple, lifted for contrast */
-  --hue-4: #7fbbb3;  /* blue */
-  --hue-5: #dbbc7f;  /* yellow */
+  /* Content hues (project tags). Everrose's red, yellow, azure and purple,
+     all set to one lightness and saturation (OKLCH L .80, C .075) so they
+     read as a family. Green/aqua is kept for links only. */
+  --hue-1: #eaabaa;  /* red    (faded_red) */
+  --hue-2: #d5ba86;  /* yellow (faded_yellow) */
+  --hue-3: #92c5ea;  /* azure  (note) */
+  --hue-4: #c6b3e7;  /* purple (bright_purple) */
   --shadow:      0 24px 60px -20px rgba(0, 0, 0, .55);
   color-scheme: dark;
 
@@ -73,17 +74,17 @@
   --btn-text:    #fbf8ef;
   --btn-hover:   #404c51;
   --topo-line:   #9aa79d;
-  --topo-glow:   #5a93a2;  /* dim_blue */
-  --eyebrow:     #3c7584;  /* dim_blue, darkened */
+  --topo-glow:   #4a9fd8;  /* note (azure) */
+  --eyebrow:     #376f95;  /* azure, same as --hue-3 */
   --underline:   #d77f48;  /* dim_orange */
-  --focus:       #3c7584;
+  --focus:       #376f95;
   --warm-glow:   #dbbc7f;  /* faded_yellow: sunlit corner */
   --warm-glow-strength: 30%;
-  --hue-1: #3d7d5c;  /* aqua   } everrose dim family, */
-  --hue-2: #a95a28;  /* orange } darkened to read on cream */
-  --hue-3: #7a62a6;  /* purple */
-  --hue-4: #3c7584;  /* blue */
-  --hue-5: #8a6a1f;  /* yellow */
+  /* Same four hues at OKLCH L .52, C .085: dark enough to read on cream */
+  --hue-1: #945455;  /* red */
+  --hue-2: #806429;  /* yellow */
+  --hue-3: #376f95;  /* azure */
+  --hue-4: #725d92;  /* purple */
   --shadow:      0 24px 60px -24px rgba(39, 47, 52, .25);
   color-scheme: light;
 }
@@ -112,7 +113,7 @@ p { margin: 0 0 1em; }
 a { color: var(--link); text-decoration: none; transition: color .15s, border-color .15s; }
 a:hover { color: var(--link-hover); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
-::selection { background: color-mix(in srgb, var(--hue-1) 30%, transparent); }
+::selection { background: color-mix(in srgb, var(--hue-3) 30%, transparent); }
 
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 clamp(20px, 4vw, 40px); }
 .skip { position: absolute; left: -999px; top: 8px; z-index: 100; background: var(--btn-bg); color: var(--btn-text); padding: 8px 14px; border-radius: var(--radius-small); }
@@ -282,11 +283,12 @@ a:hover { color: var(--link-hover); }
 button.card { cursor: pointer; }
 button.card:hover { border-color: var(--border-strong); background: var(--surface-2); transform: translateY(-3px); box-shadow: var(--shadow); }
 .card-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 40px; font-size: .88rem; }
-.card-tag { color: var(--hue-1); font-weight: 500; font-size: .9rem; }
-.cards > li:nth-child(5n+2) .card-tag { color: var(--hue-2); }
-.cards > li:nth-child(5n+3) .card-tag { color: var(--hue-3); }
-.cards > li:nth-child(5n+4) .card-tag { color: var(--hue-4); }
-.cards > li:nth-child(5n+5) .card-tag { color: var(--hue-5); }
+/* content.js gives each tag a hue from its text, so a tag keeps its colour */
+.card-tag { font-weight: 500; font-size: .9rem; color: var(--muted); }
+.card-tag.hue-1 { color: var(--hue-1); }
+.card-tag.hue-2 { color: var(--hue-2); }
+.card-tag.hue-3 { color: var(--hue-3); }
+.card-tag.hue-4 { color: var(--hue-4); }
 .card-year { color: var(--faint); font-variant-numeric: tabular-nums; }
 .card h3 { font-size: 1.35rem; margin-bottom: 10px; }
 .card p { color: var(--muted); margin: 0 0 28px; }
