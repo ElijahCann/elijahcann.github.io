@@ -1,13 +1,15 @@
 /*
  * Hero background: animated topographic contour lines.
  * The cursor raises a hill that the lines flow around and light up near.
- * When the cursor is away, a "ghost" cursor glides on from where it left.
+ * When the cursor leaves, or rests for IDLE_MS, a "ghost" glides on from where
+ * it was; moving the mouse again draws the spotlight back.
  *
  * Tuning (in topo() below):
  *   HILL / SIGMA   height / width of the cursor hill
  *   STEP           spacing between contour levels (smaller = more lines)
  *   CELL           drawing resolution in px (smaller = smoother, slower)
- *   accentLight(…, radius, strength) at the end of draw(): the rose glow
+ *   accentLight(…, radius, strength) at the end of draw(): the glow
+ *   IDLE_MS        how long the cursor must rest before the spotlight wanders off
  * Colours come from --topo-line and --topo-glow in style.css.
  */
 (function () {
@@ -164,11 +166,12 @@
   var hero = topo();
 
   var w = 0, h = 0, t0 = performance.now();
-  var pointer = { x: 0, y: 0, active: false };
+  var IDLE_MS = 1500;
+  var pointer = { x: 0, y: 0, active: false, moved: 0 };
   var running = false, visible = true;
 
   // The point every effect reacts to. Follows the real cursor while it's over
-  // the tile; otherwise a "ghost" glides from wherever the cursor left toward a
+  // the hero and moving; otherwise a "ghost" glides from where it was toward a
   // slow wandering path, so there's never a jump. Also carries its velocity.
   var cur = null, lastNow = 0;
   function wander(t) {
@@ -180,7 +183,7 @@
     lastNow = now;
     if (!cur) { var s0 = wander((now - t0) / 1000); cur = { x: s0.x, y: s0.y, vx: 0, vy: 0 }; }
     var nx, ny;
-    if (pointer.active) { nx = pointer.x; ny = pointer.y; }
+    if (pointer.active && now - pointer.moved < IDLE_MS) { nx = pointer.x; ny = pointer.y; }
     else {
       var g = wander((now - t0) / 1000);
       nx = cur.x + (g.x - cur.x) * Math.min(1, 0.012 * dt);
@@ -219,6 +222,7 @@
   host.addEventListener('pointermove', function (e) {
     var r = host.getBoundingClientRect();
     pointer.x = e.clientX - r.left; pointer.y = e.clientY - r.top; pointer.active = true;
+    pointer.moved = performance.now();
   });
   host.addEventListener('pointerleave', function () { pointer.active = false; });
 
