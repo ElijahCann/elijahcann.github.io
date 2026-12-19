@@ -7,8 +7,8 @@
 
 name: Elijah Cann
 
-# The big headline at the top. The first line is the headline; any further
-# lines appear in smaller text underneath.
+# The headline at the top. The first line sits under your name in the
+# headline; any further lines appear in smaller text below it.
 tagline: |
   Cryptography and complexity theory for AI safety
   Maths & Computing student at Imperial, London

@@ -91,9 +91,13 @@
   function renderProfile(p) {
     var about = p.about || {};
     document.querySelectorAll('[data-field="name"]').forEach(function (n) { n.textContent = str(p.name); });
-    // Hero heading: built by hero-variants.js (temporary) from name + tagline.
-    window.SiteProfile = p;
-    if (window.renderHeroVariant) window.renderHeroVariant();
+    // Tagline: the first line goes under your name in the headline; any further
+    // lines appear in smaller text below it.
+    var lines = str(p.tagline).split('\n').map(str).filter(Boolean);
+    setText('[data-field="tagline-main"]', lines[0]);
+    var sub = $('[data-field="tagline-sub"]');
+    sub.textContent = lines.slice(1).join(' · ');
+    sub.hidden = !sub.textContent;
     setText('[data-field="open_to"]', plain(p.open_to));
 
     // Email: written as "name [at] domain [dot] com" in the file.

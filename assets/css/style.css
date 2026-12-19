@@ -209,40 +209,19 @@ a:hover { color: var(--link-hover); }
 .hero-inner { position: relative; width: 100%; pointer-events: none; }
 .hero-inner > * { max-width: 760px; }
 .hero-inner a { pointer-events: auto; }
-/* ---- Hero heading variants (TEMPORARY: see hero-variants.js) ---------- */
-.hero-head h1 { text-wrap: balance; }
-.hv-sub { color: var(--muted); font-size: 1.05rem; margin: 10px 0 0; }
-
-/* A: name as the headline, tagline under it */
-.hv-a h1 { font-size: clamp(2.4rem, 5vw, 3.4rem); letter-spacing: -0.03em; line-height: 1.05; }
-.hv-a .hv-tag { color: var(--text); font-size: clamp(1.25rem, 2vw, 1.5rem); line-height: 1.35; margin: 18px 0 0; }
-
-/* C: name and tagline at the same size, told apart by colour */
-.hv-c h1 { font-size: clamp(2.1rem, 4.2vw, 3rem); letter-spacing: -0.025em; line-height: 1.12; }
-.hv-c .hv-l1, .hv-c .hv-l2 { display: block; }
-.hv-c .hv-l2 { color: var(--muted); font-weight: 400; }
-.hv-c .hv-sub { margin-top: 20px; }
-
-/* E: like C, but the tagline is a step down (change --e-scale to tune) */
-.hv-e { --e-scale: .7; }
-.hv-e h1 { font-size: clamp(2.4rem, 5vw, 3.4rem); letter-spacing: -0.03em; line-height: 1.08; }
-.hv-e .hv-l1, .hv-e .hv-l2 { display: block; }
-.hv-e .hv-l2 { color: var(--muted); font-weight: 400; font-size: calc(var(--e-scale) * 1em); letter-spacing: -0.02em; line-height: 1.2; margin-top: .2em; }
-.hv-e .hv-sub { margin-top: 20px; }
-
-.hv-switch {
-  position: fixed; left: 16px; bottom: 16px; z-index: 40;
-  display: flex; align-items: center; gap: 4px; padding: 5px 6px 5px 14px;
-  background: var(--surface); border: 1px solid var(--border-strong); border-radius: 999px;
-  box-shadow: var(--shadow); font-size: .85rem;
+/* Headline: name, then the tagline a step down (--tag-scale = its size
+   relative to the name) */
+.hero h1 {
+  --tag-scale: .7;
+  font-size: clamp(2.4rem, 5vw, 3.4rem); letter-spacing: -0.03em; line-height: 1.08;
+  text-wrap: balance;
 }
-.hv-switch-label { color: var(--muted); margin-right: 6px; }
-.hv-switch button {
-  width: 30px; height: 30px; border-radius: 999px; border: 0; cursor: pointer;
-  background: none; color: var(--text); font: inherit; font-weight: 600;
+.hero-name, .hero-tag { display: block; }
+.hero-tag {
+  color: var(--muted); font-weight: 400; font-size: calc(var(--tag-scale) * 1em);
+  letter-spacing: -0.02em; line-height: 1.2; margin-top: .2em;
 }
-.hv-switch button:hover { background: var(--surface-2); }
-.hv-switch button[aria-pressed="true"] { background: var(--btn-bg); color: var(--btn-text); }
+.hero-sub { color: var(--muted); font-size: 1.05rem; margin: 20px 0 0; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 36px; align-items: center; }
 .hero-links { list-style: none; padding: 0; margin: 32px 0 0; display: flex; flex-wrap: wrap; gap: 24px; font-size: .95rem; }
 .hero-links a { color: var(--muted); border-bottom: 1px solid var(--border-strong); padding-bottom: 2px; }
