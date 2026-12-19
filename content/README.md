@@ -7,7 +7,7 @@ the HTML, CSS or JavaScript.
 |--------------------------------------------------------|----------------------|
 | Name, tagline, Open to, email                          | `profile.yaml`       |
 | GitHub / LinkedIn, CV file, photo                      | `profile.yaml`       |
-| About tile teaser, bio, skills, outside work           | `profile.yaml` → `about:` |
+| Intro under the headline, bio, skills, outside work           | `profile.yaml` → `about:` |
 | Jobs and education                                     | `work.yaml`          |
 | Projects and papers                                    | `projects.yaml`      |
 | Your CV                                                | replace `cv.pdf`     |

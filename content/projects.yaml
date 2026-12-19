@@ -1,13 +1,14 @@
 # ─────────────────────────────────────────────────────────────────────────────
 #  PROJECTS & PAPERS
-#  The top 3 appear on the Projects tile, so keep your best three first.
-#  With more than 3, an "All projects" link appears automatically.
+#  Each project is a card in the Projects section, in this order, three to a
+#  row, so keep your best three first.
 #
 #  To add one, copy a block (from "- title:" down) and paste it where you want it.
 #
 #    summary:  one line, shown in the lists
 #    year:     leave empty to hide
-#    body:     the project's panel. Blank line between paragraphs.
+#    body:     opens in a panel when the card is clicked. Blank line between
+#              paragraphs. Leave it empty and the card says "Write-up coming soon".
 #              You can use **bold**, *italics* and [links](https://example.com).
 #    links:    optional buttons at the bottom, e.g.
 #                links:

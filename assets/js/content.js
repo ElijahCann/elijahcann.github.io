@@ -6,9 +6,8 @@
 (function () {
   'use strict';
 
-  var PROJECT_PREVIEW = 3;  // projects on the tile
-  var WORK_PREVIEW = 3;     // work entries on the tile
-  var WORK_FULL = 5;        // per panel section before older entries collapse
+  // Section anchors on the page; a project can't take one of these as its link.
+  var RESERVED = ['top', 'main', 'about', 'projects', 'work', 'contact'];
 
   // ---- Helpers ------------------------------------------------------------
   function $(sel) { return document.querySelector(sel); }
@@ -92,125 +91,96 @@
   function renderProfile(p) {
     var about = p.about || {};
     document.querySelectorAll('[data-field="name"]').forEach(function (n) { n.textContent = str(p.name); });
-    setText('[data-field="tagline"]', p.tagline); // line breaks are kept
+    // Tagline: the first line is the headline, any further lines go underneath.
+    var lines = str(p.tagline).split('\n').map(str).filter(Boolean);
+    setText('[data-field="tagline-main"]', lines[0] || p.name);
+    var sub = $('[data-field="tagline-sub"]');
+    sub.textContent = lines.slice(1).join(' · ');
+    sub.hidden = !sub.textContent;
     setText('[data-field="open_to"]', plain(p.open_to));
     paragraphs(about.teaser, $('#about-teaser'));
+
     // Email: written as "name [at] domain [dot] com" in the file.
     var email = str(p.email)
       .replace(/\s*\[\s*at\s*\]\s*/gi, '@').replace(/\s*\[\s*dot\s*\]\s*/gi, '.').replace(/\s+/g, '');
-    var link = $('.contact-link');
     if (email) {
-      link.href = 'mailto:' + email;
+      document.querySelectorAll('.contact-link').forEach(function (a) { a.href = 'mailto:' + email; });
       var shown = $('.contact-email');
       shown.textContent = email;
       shown.hidden = false;
     }
 
-    // GitHub / LinkedIn
+    // GitHub / LinkedIn / CV (every link marked data-link="…")
+    function each(kind, fn) { document.querySelectorAll('[data-link="' + kind + '"]').forEach(fn); }
+    function hideItem(a) { (a.closest('li') || a).hidden = true; }
     var gh = str(p.github).replace(/^@/, '').replace(/^https?:\/\/(www\.)?github\.com\//, '').replace(/\/$/, '');
-    var gt = $('[data-link="github"]');
-    if (gh) { gt.href = 'https://github.com/' + gh; setText('[data-field="github"]', '@' + gh); }
-    else gt.hidden = true;
+    each('github', function (a) { if (gh) a.href = 'https://github.com/' + gh; else hideItem(a); });
     var li = str(p.linkedin).replace(/^https?:\/\/(www\.)?linkedin\.com\/in\//, '').replace(/\/$/, '');
-    var lt = $('[data-link="linkedin"]');
-    if (li) { lt.href = 'https://www.linkedin.com/in/' + li; setText('[data-field="linkedin"]', 'in/' + li); }
-    else lt.hidden = true;
+    each('linkedin', function (a) { if (li) a.href = 'https://www.linkedin.com/in/' + li; else hideItem(a); });
+    each('cv', function (a) { if (str(p.cv)) a.href = str(p.cv); else hideItem(a); });
 
-    // CV
-    document.querySelectorAll('[data-link="cv"]').forEach(function (a) {
-      if (str(p.cv)) a.href = str(p.cv); else a.hidden = true;
-    });
-
-    // About panel
-    var bio = $('#about-bio');
-    paragraphs(about.bio, bio);
+    // About
+    paragraphs(about.bio, $('#about-bio'));
     var skills = $('#about-skills');
     list(about.skills).forEach(function (s) { skills.appendChild(el('li', null, str(s))); });
-    skills.hidden = !skills.children.length;
     var outside = $('#about-outside');
     paragraphs(about.outside_work, outside);
     $('#about-outside-heading').hidden = !outside.children.length;
 
-    // Photo
+    // Photo (leave photo empty in profile.yaml to show none)
     if (str(p.photo)) {
-      var img = el('img', 'avatar');
+      var img = el('img');
       img.src = str(p.photo);
       img.alt = str(p.name);
-      var ph = $('.avatar--placeholder');
-      ph.replaceWith(img);
-    } else {
-      var initials = str(p.name).split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2);
-      $('.avatar--placeholder').textContent = initials.toUpperCase();
+      img.loading = 'lazy';
+      $('.portrait').appendChild(img);
     }
   }
 
   // ---- Work ---------------------------------------------------------------
   function isCurrent(e) { return e.end == null || e.end === '' || /^present$/i.test(str(e.end)); }
-  function yearsShort(e) {           // tile: 2024–Present  ·  2022–24  ·  2024
-    var s = str(e.start), en = str(e.end);
-    if (isCurrent(e)) return s + '–Present';
-    if (en === s) return s;
-    var same = /^\d{4}$/.test(s) && /^\d{4}$/.test(en) && s.slice(0, 2) === en.slice(0, 2);
-    return s + '–' + (same ? en.slice(2) : en);
-  }
-  function yearsLong(e) {            // panel: 2024 — Present  ·  2022 — 2024
+  function years(e) {                // 2024 – Present  ·  2022 – 2024  ·  2024
     if (!isCurrent(e) && str(e.end) === str(e.start)) return str(e.start);
-    return str(e.start) + ' — ' + (isCurrent(e) ? 'Present' : str(e.end));
-  }
-  function orgNode(e) {
-    if (!str(e.link)) return document.createTextNode(str(e.org));
-    var a = el('a', null, str(e.org));
-    a.href = str(e.link); a.target = '_blank'; a.rel = 'noopener';
-    return a;
+    return str(e.start) + ' – ' + (isCurrent(e) ? 'Present' : str(e.end));
   }
 
   function renderWork(work) {
     work = list(work);
-    var preview = $('#work-preview');
-    work.slice(0, WORK_PREVIEW).forEach(function (e) {
-      var li = el('li');
-      var body = el('span', 'p-body');
-      body.appendChild(el('strong', null, str(e.title)));
-      body.appendChild(el('span', null, str(e.org)));
-      li.appendChild(body);
-      li.appendChild(el('span', 'meta', yearsShort(e)));
-      preview.appendChild(li);
-    });
-
     var host = $('#work-all');
     [['experience', 'Experience'], ['education', 'Education']].forEach(function (sec) {
       var items = work.filter(function (e) { return str(e.type).toLowerCase() === sec[0]; });
       if (!items.length) return;
-      host.appendChild(el('h3', 'tl-heading', sec[1]));
-      var ol = el('ol', 'timeline');
-      items.slice(0, WORK_FULL).forEach(function (e) {
+      var group = el('div', 'work-group reveal');
+      group.appendChild(el('h3', 'subhead', sec[1]));
+      var ul = el('ul', 'work-list');
+      items.forEach(function (e) {
         var li = el('li');
-        li.appendChild(el('span', 'meta', yearsLong(e)));
-        var div = el('div');
-        var h = el('h3', null, str(e.title) + ' ');
-        var at = el('span', 'at', '@ ');
-        at.appendChild(orgNode(e));
-        h.appendChild(at);
-        div.appendChild(h);
-        paragraphs(e.summary, div);
-        li.appendChild(div);
-        ol.appendChild(li);
+        var hasBody = !!str(e.summary);
+        var row = el(hasBody ? 'details' : 'div', 'work-row');
+        var head = el(hasBody ? 'summary' : 'div');
+        if (!hasBody) head.className = 'work-static';
+        head.appendChild(el('span', 'work-years', years(e)));
+        var what = el('span');
+        what.appendChild(el('span', 'work-title', str(e.title)));
+        what.appendChild(el('span', 'work-org', str(e.org)));
+        head.appendChild(what);
+        if (hasBody) head.appendChild(el('span', 'work-icon'));
+        row.appendChild(head);
+        if (hasBody) {
+          var body = el('div', 'work-body');
+          paragraphs(e.summary, body);
+          if (str(e.link)) {
+            var a = el('a', null, str(e.org) + ' ↗');
+            a.href = str(e.link); a.target = '_blank'; a.rel = 'noopener';
+            var p = el('p'); p.appendChild(a); body.appendChild(p);
+          }
+          row.appendChild(body);
+        }
+        li.appendChild(row);
+        ul.appendChild(li);
       });
-      host.appendChild(ol);
-      var older = items.slice(WORK_FULL);
-      if (older.length) {
-        host.appendChild(el('h4', 'tl-earlier', 'Earlier'));
-        var ul = el('ul', 'timeline-compact');
-        older.forEach(function (e) {
-          var li = el('li');
-          var t = el('span', null, str(e.title) + ', ');
-          t.appendChild(orgNode(e));
-          li.appendChild(t);
-          li.appendChild(el('span', 'meta', yearsShort(e)));
-          ul.appendChild(li);
-        });
-        host.appendChild(ul);
-      }
+      group.appendChild(ul);
+      host.appendChild(group);
     });
   }
 
@@ -230,70 +200,58 @@
   function renderProjects(projects) {
     projects = list(projects);
     var used = {};
+    var byslug = {};
     projects.forEach(function (p) {
       var s = str(p.slug) || slugify(p.title), base = s, n = 2;
-      while (used[s] || s === 'about' || s === 'work' || s === 'projects') s = base + '-' + n++;
+      while (used[s] || RESERVED.indexOf(s) >= 0) s = base + '-' + n++;
       used[s] = true;
       p._slug = s;
+      byslug[s] = p;
     });
 
-    function row(p, withYear) {
-      var li = el('li');
-      var b = el('button');
-      b.dataset.open = p._slug;
-      var body = el('span', 'p-body');
-      body.appendChild(el('strong', null, str(p.title)));
-      body.appendChild(el('span', null, plain(p.summary)));
-      b.appendChild(body);
-      if (withYear) b.appendChild(el('span', 'p-year meta', str(p.year)));
-      li.appendChild(b);
-      return li;
-    }
-
-    // Full list (in the Projects panel): each row expands in place to show the
-    // project, so the rest of the list stays in view. Opened by #<slug> links.
-    function entry(p) {
-      var li = row(p, true);
-      li.dataset.project = p._slug;
-      var b = li.firstChild;
-      delete b.dataset.open;            // main.js toggles these rows instead
-      b.className = 'p-toggle';
-      b.setAttribute('aria-expanded', 'false');
-      var d = el('div', 'p-detail');   // animates open; .p-inner holds the content
-      d.id = 'p-' + p._slug;
-      b.setAttribute('aria-controls', d.id);
-      var inner = el('div', 'p-inner');
-      d.appendChild(inner);
-      paragraphs(p.body, inner);
-      var tags = list(p.tags);
-      if (tags.length) {
-        var ul = el('ul', 'tag-list');
-        tags.forEach(function (t) { ul.appendChild(el('li', null, str(t))); });
-        inner.appendChild(ul);
-      }
-      var links = linksOf(p);
-      if (links.length) {
-        var foot = el('p', 'panel-foot');
-        links.forEach(function (l) {
-          var a = el('a', null, l.label);
-          a.href = l.url; a.target = '_blank'; a.rel = 'noopener';
-          foot.appendChild(a);
-        });
-        inner.appendChild(foot);
-      }
-      li.appendChild(d);
-      return li;
-    }
-
-    var preview = $('#project-preview'), all = $('#project-all');
+    var host = $('#project-cards');
     projects.forEach(function (p, i) {
-      if (i < PROJECT_PREVIEW) preview.appendChild(row(p, false));
-      all.appendChild(entry(p));
+      var li = el('li', 'reveal');
+      li.style.transitionDelay = (i % 3) * 80 + 'ms';
+      var hasBody = !!str(p.body);
+      var card = el(hasBody ? 'button' : 'div', 'card');
+      if (hasBody) card.dataset.open = p._slug;
+      var meta = el('div', 'card-meta');
+      meta.appendChild(el('span', 'card-tag', str(list(p.tags)[0])));
+      meta.appendChild(el('span', 'card-year', str(p.year)));
+      card.appendChild(meta);
+      card.appendChild(el('h3', null, str(p.title)));
+      card.appendChild(el('p', null, plain(p.summary)));
+      if (hasBody) {
+        var more = el('span', 'card-more', 'Read more ');
+        more.appendChild(el('span', null, '→')).setAttribute('aria-hidden', 'true');
+        card.appendChild(more);
+      } else {
+        card.appendChild(el('span', 'card-soon', 'Write-up coming soon'));
+      }
+      li.appendChild(card);
+      host.appendChild(li);
     });
-    if (projects.length > PROJECT_PREVIEW) {
-      $('#see-all').hidden = false;
-      $('#project-count').textContent = projects.length;
-    }
+
+    // Fills the project panel; main.js opens it for #<slug> links.
+    window.SiteProjects = {
+      has: function (slug) { return !!(byslug[slug] && str(byslug[slug].body)); },
+      fill: function (slug) {
+        var p = byslug[slug];
+        $('#pp-meta').textContent = [str(p.year)].concat(list(p.tags).slice(0, 1).map(str)).filter(Boolean).join(' · ');
+        $('#pp-title').textContent = str(p.title);
+        var body = $('#pp-body'); body.textContent = '';
+        paragraphs(p.body, body);
+        var tags = $('#pp-tags'); tags.textContent = '';
+        list(p.tags).forEach(function (t) { tags.appendChild(el('li', null, str(t))); });
+        var links = $('#pp-links'); links.textContent = '';
+        linksOf(p).forEach(function (l) {
+          var a = el('a', null, l.label + ' ↗');
+          a.href = l.url; a.target = '_blank'; a.rel = 'noopener';
+          links.appendChild(a);
+        });
+      }
+    };
   }
 
   // ---- Go -----------------------------------------------------------------

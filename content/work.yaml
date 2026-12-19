@@ -1,14 +1,14 @@
 # ─────────────────────────────────────────────────────────────────────────────
 #  WORK & EDUCATION
 #  Newest first, jobs and education mixed in date order.
-#  The Work tile shows the top 3. The panel shows everything, split into
-#  Experience and Education; older entries shrink to one line automatically.
+#  The Work section lists everything, split into Experience and Education.
+#  Each row opens to show its summary.
 #
 #  To add an entry, copy a block (from "- type:" down) and paste it at the top.
 #
 #    type:     experience  or  education
 #    start:    year            end: year, or "present"
-#    summary:  one or two sentences (only shown in the panel)
+#    summary:  one or two sentences, shown when the row is opened
 #              for separate lines, use "|" instead of ">" and leave a
 #              blank line between them
 #    link:     optional website for the organisation

@@ -2,30 +2,24 @@
   'use strict';
 
   var root = document.documentElement;
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function store(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
   function notifyColours() { document.dispatchEvent(new Event('colourschange')); }
-  function el(tag, cls, text) {
-    var n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
-  }
-  function pad(n) { return String(n).padStart(2, '0'); }
 
-  // ---- Theme toggle -------------------------------------------------------
-  function currentTheme() {
-    return root.getAttribute('data-theme') ||
-      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  // ---- Theme toggle (dark is the default) -----------------------------------
+  function currentTheme() { return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
+  function syncThemeColour() {
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.content = getComputedStyle(root).getPropertyValue('--bg').trim();
   }
   document.querySelector('.theme-toggle').addEventListener('click', function () {
     var next = currentTheme() === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
     store('theme', next);
+    syncThemeColour();
     notifyColours();
   });
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', notifyColours);
+  syncThemeColour();
 
   // Everything below runs once content.js has filled the page from /content.
   var started = false;
@@ -33,165 +27,101 @@
     if (started) return;
     started = true;
 
-    // ---- Border light -------------------------------------------------------
-    // One pointer position drives every tile, so the light flows across the gaps
-    // between them. It trails the cursor slightly for smoothness.
-    (function borderLight() {
-      var grid = document.querySelector('.bento');
-      var tiles = grid.querySelectorAll('.tile');
-      var target = { x: 0, y: 0 }, pos = { x: 0, y: 0 };
-      var frame = null, primed = false;
-      var EASE = reduceMotion ? 1 : 0.2;
+    // ---- Nav: border once scrolled, highlight the section in view ------------
+    var nav = document.querySelector('.nav');
+    function onScroll() { nav.classList.toggle('is-scrolled', window.scrollY > 8); }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
 
-      function paint() {
-        pos.x += (target.x - pos.x) * EASE;
-        pos.y += (target.y - pos.y) * EASE;
-        tiles.forEach(function (tile) {
-          var r = tile.getBoundingClientRect();
-          tile.style.setProperty('--mx', (pos.x - r.left) + 'px');
-          tile.style.setProperty('--my', (pos.y - r.top) + 'px');
-        });
-        var settled = Math.abs(target.x - pos.x) < 0.5 && Math.abs(target.y - pos.y) < 0.5;
-        frame = settled ? null : requestAnimationFrame(paint);
-      }
-      grid.addEventListener('pointermove', function (e) {
-        if (e.pointerType === 'touch') return;
-        target.x = e.clientX; target.y = e.clientY;
-        if (!primed) { pos.x = target.x; pos.y = target.y; primed = true; } // no swoop-in from 0,0
-        grid.classList.add('glow-on');
-        if (!frame) frame = requestAnimationFrame(paint);
+    var links = {};
+    document.querySelectorAll('.nav-links a').forEach(function (a) { links[a.hash.slice(1)] = a; });
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var a = links[e.target.id];
+        if (!a) return;
+        if (e.isIntersecting) {
+          Object.keys(links).forEach(function (k) { links[k].classList.remove('is-active'); });
+          a.classList.add('is-active');
+        } else a.classList.remove('is-active');
       });
-      grid.addEventListener('pointerleave', function () {
-        grid.classList.remove('glow-on');
-        primed = false;
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    document.querySelectorAll('main > section[id]').forEach(function (s) { spy.observe(s); });
+
+    // ---- Scroll reveal -------------------------------------------------------
+    var reveal = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('is-in');
+        reveal.unobserve(e.target);
       });
-      // Tiles move under a stationary cursor when the page scrolls.
-      window.addEventListener('scroll', function () {
-        if (primed && !frame) frame = requestAnimationFrame(paint);
-      }, { passive: true });
-    })();
+    }, { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.reveal').forEach(function (n) { reveal.observe(n); });
 
-    // ---- Panels + URL routing ----------------------------------------------
-    // Every panel has its own URL (#about, #work, #projects), so panels can be
-    // linked to directly and the Back button closes them. #<project-slug> opens
-    // the Projects panel with that project expanded.
-    (function panels() {
-      var dialogs = {};
-      document.querySelectorAll('dialog.panel').forEach(function (d) {
-        dialogs[d.id.replace(/^dlg-/, '')] = d;
-      });
+    // ---- Project panel + URL routing ---------------------------------------
+    // Each project opens at #<project-slug>, so it can be linked to directly and
+    // the Back button closes it. Section links (#about etc.) just scroll.
+    (function projectPanel() {
+      var dlg = document.getElementById('project-panel');
+      var P = window.SiteProjects;
+      if (!dlg || !P) return;
+      var pushed = false;      // did we add the current #hash to history?
+      var returnTo = null;     // where to put focus back after closing
 
-      var pushed = false;     // did we add the current #hash entry to history?
-
-      function openPanel(name, originEl) {
-        var dlg = dialogs[name];
-        if (!dlg || dlg.open) return;
-        closeAll();
-        dlg.showModal();
-        // Focus the panel itself, not the × (which would show a focus ring on open).
-        dlg.setAttribute('tabindex', '-1');
-        dlg.focus();
-        // Grow the panel out of whatever was clicked (or the centre on direct links).
-        var d = dlg.getBoundingClientRect();
-        var t = originEl ? originEl.getBoundingClientRect()
-                         : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
-        dlg.style.transformOrigin =
-          (t.left + t.width / 2 - d.left) + 'px ' + (t.top + t.height / 2 - d.top) + 'px';
-      }
-      function closeAll() {
-        Object.keys(dialogs).forEach(function (k) {
-          var d = dialogs[k];
-          if (!d.open) return;
-          // The 'close' event fires asynchronously, so mark the dialog itself
-          // rather than using a flag that would be reset before it arrives.
-          d.dataset.routerClose = '1';
-          d.close();
-        });
-      }
-      function anyOpen() {
-        return Object.keys(dialogs).some(function (k) { return dialogs[k].open; });
-      }
-      // Visitor stats: count each panel opened, e.g. "/#about" (no-op unless GoatCounter is enabled in index.html).
-      function track(hash) {
+      function track(hash) {   // visitor stats (no-op unless GoatCounter loaded)
         if (window.goatcounter && window.goatcounter.count) {
           window.goatcounter.count({ path: location.pathname + hash, title: hash.slice(1) });
         }
       }
+      function slugFromHash() { return decodeURIComponent(location.hash.slice(1)); }
 
-      // Projects panel: one project expanded at a time.
-      function projectRow(slug) {
-        return slug ? document.querySelector('#project-all [data-project="' + CSS.escape(slug) + '"]') : null;
-      }
-      function expand(li, scroll) {
-        document.querySelectorAll('#project-all > li').forEach(function (other) {
-          var on = other === li;
-          other.classList.toggle('is-open', on);
-          other.querySelector('.p-toggle').setAttribute('aria-expanded', on);
-        });
-        // wait for the slide-open to finish before bringing it into view
-        if (li && scroll) setTimeout(function () { li.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 320);
-      }
-      function isRoute(name) { return !!(dialogs[name] || projectRow(name)); }
-
-      function route(originEl) {
-        var name = decodeURIComponent(location.hash.slice(1));
-        var li = projectRow(name);
-        if (li) { openPanel('projects', originEl); expand(li, true); }
-        else if (dialogs[name]) { openPanel(name, originEl); if (name === 'projects') expand(null); }
-        else closeAll();
+      function route() {
+        var slug = slugFromHash();
+        if (P.has(slug)) {
+          P.fill(slug);
+          if (!dlg.open) dlg.showModal();
+          dlg.setAttribute('tabindex', '-1');
+          dlg.focus();
+          dlg.scrollTop = 0;
+        } else if (dlg.open) {
+          dlg.dataset.routerClose = '1';
+          dlg.close();
+        }
       }
 
-      document.getElementById('project-all').addEventListener('click', function (e) {
-        var b = e.target.closest('.p-toggle');
-        if (!b) return;
-        var li = b.closest('li'), opening = !li.classList.contains('is-open');
-        expand(opening ? li : null, false);
-        var url = '#' + (opening ? li.dataset.project : 'projects');
-        if (opening) track(url);
-        history.replaceState(null, '', url);
-      });
-
-      // Open: clicking anything with data-open="<name>".
       document.addEventListener('click', function (e) {
         var trigger = e.target.closest('[data-open]');
-        if (!trigger || !isRoute(trigger.dataset.open)) return;
+        if (!trigger || !P.has(trigger.dataset.open)) return;
         var url = '#' + trigger.dataset.open;
+        returnTo = trigger;
         track(url);
-        if (anyOpen()) history.replaceState(null, '', url);       // panel → panel: swap
-        else { history.pushState(null, '', url); pushed = true; }  // grid → panel: new entry
-        route(trigger);
+        if (dlg.open) history.replaceState(null, '', url);
+        else { history.pushState(null, '', url); pushed = true; }
+        route();
       });
-
-      // Back / Forward.
-      window.addEventListener('popstate', function () { pushed = false; route(null); });
+      window.addEventListener('popstate', function () { pushed = false; route(); });
 
       // Close: Esc (native), the ×, or a clean click outside.
-      Object.keys(dialogs).forEach(function (k) {
-        var dlg = dialogs[k];
-        dlg.querySelector('.panel-close').addEventListener('click', function () { dlg.close(); });
-
-        // Backdrop click only when the press AND release both land outside the
-        // panel, so a text-selection drag that ends outside doesn't close it.
-        var pressedOutside = false;
-        function outside(e) {
-          var r = dlg.getBoundingClientRect();
-          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-        }
-        dlg.addEventListener('pointerdown', function (e) { pressedOutside = outside(e); });
-        dlg.addEventListener('click', function (e) {
-          if (pressedOutside && outside(e)) dlg.close();
-          pressedOutside = false;
-        });
-
-        // User-initiated close: drop the #hash from the URL.
-        dlg.addEventListener('close', function () {
-          if (dlg.dataset.routerClose) { delete dlg.dataset.routerClose; return; }
-          if (pushed) { pushed = false; history.back(); }
-          else history.replaceState(null, '', location.pathname + location.search);
-        });
+      dlg.querySelector('.panel-close').addEventListener('click', function () { dlg.close(); });
+      var pressedOutside = false;
+      function outside(e) {
+        var r = dlg.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      }
+      dlg.addEventListener('pointerdown', function (e) { pressedOutside = outside(e); });
+      dlg.addEventListener('click', function (e) {
+        if (pressedOutside && outside(e)) dlg.close();
+        pressedOutside = false;
+      });
+      dlg.addEventListener('close', function () {
+        if (returnTo) { returnTo.focus({ preventScroll: true }); returnTo = null; }
+        if (dlg.dataset.routerClose) { delete dlg.dataset.routerClose; return; }
+        // User closed it: drop the #slug without jumping the page.
+        if (pushed) { pushed = false; history.back(); }
+        else history.replaceState(null, '', location.pathname + location.search);
       });
 
-      route(null); // direct link, e.g. yoursite/#about
+      // Direct link, e.g. yoursite/#word-association-therapy-app
+      if (P.has(slugFromHash())) route();
     })();
 
     // ---- Footer year --------------------------------------------------------

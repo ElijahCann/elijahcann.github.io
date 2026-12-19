@@ -1,5 +1,5 @@
 /*
- * Intro-tile background: animated topographic contour lines.
+ * Hero background: animated topographic contour lines.
  * The cursor raises a hill that the lines flow around and light up near.
  * When the cursor is away, a "ghost" cursor glides on from where it left.
  *
@@ -7,14 +7,15 @@
  *   HILL / SIGMA   height / width of the cursor hill
  *   STEP           spacing between contour levels (smaller = more lines)
  *   CELL           drawing resolution in px (smaller = smoother, slower)
- *   accentLight(…, radius, strength) at the end of draw(): the purple glow
+ *   accentLight(…, radius, strength) at the end of draw(): the rose glow
+ * Colours come from --topo-line and --topo-glow in style.css.
  */
 (function () {
   'use strict';
 
   var root = document.documentElement;
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var host = document.querySelector('.t-intro');
+  var host = document.querySelector('.hero');
   if (!host) return;
   var canvas = host.querySelector('.field');
   var ctx = canvas.getContext('2d');
@@ -59,8 +60,8 @@
   var colours = {};
   function readColours() {
     var cs = getComputedStyle(root);
-    colours.muted = hexToRgb(cs.getPropertyValue('--muted').trim());
-    colours.accent = hexToRgb(cs.getPropertyValue('--accent').trim());
+    colours.muted = hexToRgb(cs.getPropertyValue('--topo-line').trim());
+    colours.accent = hexToRgb(cs.getPropertyValue('--topo-glow').trim());
   }
 
   // Radial accent gradient centred on the cursor, for a second "lit" stroke pass.
@@ -153,7 +154,7 @@
         ctx.strokeStyle = fadingGrey(hill.x, hill.y, FADE, 0.26, FLOOR); ctx.stroke(minor);
         ctx.strokeStyle = fadingGrey(hill.x, hill.y, FADE, 0.48, FLOOR); ctx.stroke(major);
         ctx.lineWidth = 1.2;
-        ctx.strokeStyle = accentLight(hill.x, hill.y, 230, 0.9);
+        ctx.strokeStyle = accentLight(hill.x, hill.y, 260, 0.75);
         ctx.stroke(minor); ctx.stroke(major);
       }
     };
@@ -171,7 +172,8 @@
   // slow wandering path, so there's never a jump. Also carries its velocity.
   var cur = null, lastNow = 0;
   function wander(t) {
-    return { x: w * (0.5 + 0.38 * Math.sin(t * 0.37)), y: h * (0.38 + 0.26 * Math.sin(t * 0.53 + 1.2)) };
+    // stays mostly on the right, where the lines are visible
+    return { x: w * (0.68 + 0.22 * Math.sin(t * 0.37)), y: h * (0.45 + 0.25 * Math.sin(t * 0.53 + 1.2)) };
   }
   function aim(now) {
     var dt = lastNow ? Math.min(3, (now - lastNow) / 16.7) : 1;

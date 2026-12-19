@@ -15,8 +15,8 @@ index.html                  Page template (only the <head> link-preview text is 
 404.html                    Custom not-found page
 assets/css/style.css        Styles; colours/fonts are tokens at the top
 assets/js/content.js        Reads content/*.yaml and fills the page
-assets/js/main.js           Panels + URL routing, border light, theme toggle
-assets/js/hero.js           Topographic-lines animation in the name tile
+assets/js/main.js           Theme toggle, nav highlight, scroll reveal, project panel + URL routing
+assets/js/hero.js           Topographic-lines animation behind the headline
 assets/vendor/js-yaml.min.js YAML parser (MIT)
 assets/og-image.png         Link-preview image (1200×630)
 assets/favicon-*.png        Tab icons (plus favicon.ico at the root)

@@ -7,12 +7,13 @@
 
 name: Elijah Cann
 
-# Under your name. Each line here is its own line on the site.
+# The big headline at the top. The first line is the headline; any further
+# lines appear in smaller text underneath.
 tagline: |
   Cryptography and complexity theory for AI safety
   Maths & Computing student at Imperial, London
 
-# The text on the Contact tile.
+# The large text in the Get in touch section at the bottom.
 open_to: >
   If you think about compute verification, proof systems or AI treaties, I'd love to
   hear from you.
@@ -33,12 +34,12 @@ photo: content/ElijahHeadshot.jpg
 # ── About ────────────────────────────────────────────────────────────────────
 
 about:
-  # On the About tile (keep it to one or two sentences).
+  # Under the headline at the top (keep it to one or two sentences).
   teaser: >
     I am researching what can be proved about opaque systems.
     Outside of that, I enjoy parkour, through-hiking and fantasy world-building.
 
-  # The About panel. Leave a blank line between paragraphs.
+  # The About section. Leave a blank line between paragraphs.
   # You can use **bold**, *italics* and [links](https://example.com).
   bio: |
     I think the AI race cannot stop until all parties 

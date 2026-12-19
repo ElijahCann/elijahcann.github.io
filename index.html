@@ -5,8 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Elijah Cann</title>
   <meta name="description" content="Elijah Cann: Maths &amp; Computing student at Imperial, working on cryptography and complexity theory for AI safety.">
-  <meta name="theme-color" content="#0d0d0f" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f1f0ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#2f383e">
 
   <!-- Link previews (Slack, iMessage, LinkedIn, X, etc.) -->
   <meta property="og:type" content="website">
@@ -21,7 +20,7 @@
   <link rel="canonical" href="https://elijahcann.github.io/">
 
   <!-- Visitor stats: GoatCounter (free, no cookies). Dashboard: https://elijahcann.goatcounter.com
-       Visits from localhost are ignored. Panel opens are counted too, as /#about, /#work, etc. -->
+       Visits from localhost are ignored. Project opens are counted too, as /#<project>. -->
   <script data-goatcounter="https://elijahcann.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 
   <link rel="icon" href="favicon.ico?v=5" sizes="48x48">
@@ -29,11 +28,11 @@
   <link rel="icon" href="assets/favicon-192.png?v=5" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=5">
   <link rel="preload" href="assets/fonts/cabin-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=63">
+  <link rel="stylesheet" href="assets/css/style.css?v=100">
   <script>
-    // Hide the grid until content.js has filled it (avoids a flash of empty tiles).
-    document.documentElement.classList.add('content-loading');
-    // Apply saved theme before paint to avoid a flash.
+    // Hide the page until content.js has filled it (avoids a flash of empty sections).
+    document.documentElement.classList.add('content-loading', 'js');
+    // Apply the saved theme before paint (dark is the default).
     try {
       var t = localStorage.getItem('theme');
       if (t) document.documentElement.setAttribute('data-theme', t);
@@ -41,112 +40,142 @@
   </script>
 </head>
 <body>
-  <main class="bento" id="main">
+  <a class="skip" href="#main">Skip to content</a>
 
-    <!-- INTRO: animated topographic lines + name -->
-    <section class="tile t-intro" aria-label="Introduction">
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" data-field="name"></a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#about">About</a>
+        <a href="#projects">Projects</a>
+        <a href="#work">Work</a>
+      </nav>
+      <div class="nav-end">
+        <button class="theme-toggle" aria-label="Toggle light and dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <a class="btn btn-primary btn-small" href="#contact">Get in touch</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- HERO: headline over animated topographic lines -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
       <canvas class="field" aria-hidden="true"></canvas>
-      <div class="intro-fade" aria-hidden="true"></div>
-      <div class="intro-content">
-        <h1 data-field="name"></h1>
-        <p class="tagline" data-field="tagline"></p>
+      <div class="wrap hero-inner">
+        <p class="eyebrow" data-field="name"></p>
+        <h1 id="hero-title" data-field="tagline-main"></h1>
+        <p class="hero-sub" data-field="tagline-sub"></p>
+        <div class="lede" id="about-teaser"></div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#projects">See my work <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost contact-link" href="#contact">Email me</a>
+        </div>
+        <ul class="hero-links">
+          <li><a data-link="github" href="#" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a data-link="linkedin" href="#" target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a data-link="cv" href="#" target="_blank" rel="noopener">CV (PDF)</a></li>
+        </ul>
       </div>
     </section>
 
     <!-- ABOUT -->
-    <button class="tile t-about" data-open="about">
-      <div class="teaser" id="about-teaser"></div>
-      <span class="tile-hint" aria-hidden="true">Read more</span>
-    </button>
-
-    <!-- CONTACT -->
-    <div class="tile t-contact">
-      <p class="open-to" data-field="open_to"></p>
-      <a class="contact-link" href="#">
-        <span class="contact-cta">Email me <span aria-hidden="true">→</span></span>
-      </a>
-      <!-- Filled in by content.js, so the address is never written in the page source -->
-      <span class="contact-email" hidden></span>
-    </div>
-
-    <!-- WORK -->
-    <button class="tile t-work" data-open="work">
-      <span class="tile-title">Work</span>
-      <ul class="mini-list" id="work-preview"></ul>
-      <span class="tile-hint" aria-hidden="true">Full history</span>
-    </button>
+    <section class="section" id="about" aria-labelledby="h-about">
+      <div class="wrap split">
+        <div class="split-aside reveal">
+          <h2 id="h-about">About</h2>
+          <div class="portrait" aria-hidden="true"></div>
+        </div>
+        <div class="split-main prose reveal">
+          <div id="about-bio"></div>
+          <ul class="tag-list" id="about-skills" aria-label="Skills"></ul>
+          <h3 class="subhead" id="about-outside-heading">Outside work</h3>
+          <div id="about-outside"></div>
+        </div>
+      </div>
+    </section>
 
     <!-- PROJECTS -->
-    <div class="tile t-projects">
-      <h2 class="tile-title">Projects</h2>
-      <ul class="project-list" id="project-preview"></ul>
-      <button class="see-all" id="see-all" data-open="projects" hidden>
-        All <span id="project-count"></span> projects
-      </button>
-    </div>
+    <section class="section section-alt" id="projects" aria-labelledby="h-projects">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <h2 id="h-projects">Projects</h2>
+            <p class="section-intro">Research, papers and things I've built.</p>
+          </div>
+        </div>
+        <ul class="cards" id="project-cards"></ul>
+      </div>
+    </section>
 
-    <!-- GITHUB -->
-    <a class="tile t-social" data-link="github" href="#" target="_blank" rel="noopener">
-      <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
-      <span class="social-text"><strong>GitHub</strong><span data-field="github"></span></span>
-    </a>
+    <!-- WORK -->
+    <section class="section" id="work" aria-labelledby="h-work">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <h2 id="h-work">Work &amp; education</h2>
+            <p class="section-intro">Where I've been. Open a row for details.</p>
+          </div>
+          <a class="more" data-link="cv" href="#" target="_blank" rel="noopener">Full CV <span aria-hidden="true">→</span></a>
+        </div>
+        <div id="work-all"></div>
+      </div>
+    </section>
 
-    <!-- LINKEDIN -->
-    <a class="tile t-social" data-link="linkedin" href="#" target="_blank" rel="noopener">
-      <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
-      <span class="social-text"><strong>LinkedIn</strong><span data-field="linkedin"></span></span>
-    </a>
-
-    <!-- CV -->
-    <a class="tile t-social t-cv" data-link="cv" href="#" target="_blank" rel="noopener">
-      <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 1.5h8.6L20.5 7.4V21a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 21V3A1.5 1.5 0 0 1 6 1.5zm8 1.8V8h4.7L14 3.3zM8 12.2v1.6h9v-1.6H8zm0 3.6v1.6h9v-1.6H8zm0-7.2v1.6h4v-1.6H8z"/></svg>
-      <span class="social-text"><strong>CV</strong><span>Experience, education &amp; skills (PDF)</span></span>
-    </a>
+    <!-- CONTACT -->
+    <section class="section contact" id="contact" aria-labelledby="h-contact">
+      <div class="wrap contact-inner reveal">
+        <p class="eyebrow" id="h-contact">Get in touch</p>
+        <p class="contact-text" data-field="open_to"></p>
+        <div class="hero-actions">
+          <a class="btn btn-primary contact-link" href="#">Email me <span aria-hidden="true">→</span></a>
+          <!-- Filled in by content.js, so the address is never written in the page source -->
+          <span class="contact-email" hidden></span>
+        </div>
+      </div>
+    </section>
 
   </main>
 
   <footer class="site-footer">
-    <span>© <span id="year"></span> <span data-field="name"></span></span>
-    <button class="theme-toggle" aria-label="Toggle dark mode">
-      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-    </button>
+    <div class="wrap footer-inner">
+      <div>
+        <p class="brand" data-field="name"></p>
+        <p class="footer-note">© <span id="year"></span></p>
+      </div>
+      <nav class="footer-cols" aria-label="Footer">
+        <ul>
+          <li class="footer-label">Site</li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#work">Work</a></li>
+        </ul>
+        <ul>
+          <li class="footer-label">Elsewhere</li>
+          <li><a data-link="github" href="#" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a data-link="linkedin" href="#" target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a data-link="cv" href="#" target="_blank" rel="noopener">CV</a></li>
+        </ul>
+      </nav>
+    </div>
   </footer>
 
-  <!-- ===================== Panels =====================
-       Each opens at yoursite/#<name> (e.g. #about). All text comes from /content. -->
-
-  <dialog class="panel" id="dlg-about" aria-labelledby="h-about">
+  <!-- One panel, filled with whichever project is open. Each project opens at yoursite/#<project-slug>. -->
+  <dialog class="panel" id="project-panel" aria-labelledby="pp-title">
     <button class="panel-close" aria-label="Close">×</button>
-    <div class="panel-head">
-      <div class="avatar avatar--placeholder" aria-hidden="true"></div>
-      <div>
-        <h2 id="h-about">About me</h2>
-      </div>
-    </div>
-    <div id="about-bio"></div>
-    <ul class="tag-list" id="about-skills"></ul>
-    <h3 class="tl-heading" id="about-outside-heading">Outside work</h3>
-    <div id="about-outside"></div>
+    <p class="eyebrow" id="pp-meta"></p>
+    <h2 id="pp-title"></h2>
+    <div class="prose" id="pp-body"></div>
+    <ul class="tag-list" id="pp-tags"></ul>
+    <p class="panel-links" id="pp-links"></p>
   </dialog>
-
-  <dialog class="panel" id="dlg-work" aria-labelledby="h-work">
-    <button class="panel-close" aria-label="Close">×</button>
-    <h2 id="h-work">Work &amp; education</h2>
-    <div id="work-all"></div>
-    <p class="panel-foot"><a data-link="cv" href="#" target="_blank" rel="noopener">Full CV (PDF)</a></p>
-  </dialog>
-
-  <dialog class="panel" id="dlg-projects" aria-labelledby="h-projects">
-    <button class="panel-close" aria-label="Close">×</button>
-    <h2 id="h-projects">Projects</h2>
-    <ul class="project-list project-list--full" id="project-all"></ul>
-  </dialog>
-
 
   <script src="assets/vendor/js-yaml.min.js" defer></script>
-  <script src="assets/js/main.js?v=38" defer></script>
-  <script src="assets/js/content.js?v=42" defer></script>
-  <script src="assets/js/hero.js?v=36" defer></script>
+  <script src="assets/js/main.js?v=100" defer></script>
+  <script src="assets/js/content.js?v=100" defer></script>
+  <script src="assets/js/hero.js?v=100" defer></script>
 </body>
 </html>
