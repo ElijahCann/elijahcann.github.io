@@ -42,13 +42,15 @@
   --focus:       #eb6f92;
   --warm-glow:   #eb6f92;  /* soft glow in the contact band */
   --glow-edge:   85%;      /* project-card border light strength */
-  /* Content hues (project tags). Everrose's red, yellow, azure and purple,
-     all set to one lightness and saturation (OKLCH L .80, C .075) so they
-     read as a family. Green/aqua is kept for links only. */
-  --hue-1: #eaabaa;  /* red    (faded_red) */
-  --hue-2: #d5ba86;  /* yellow (faded_yellow) */
-  --hue-3: #92c5ea;  /* azure  (note) */
-  --hue-4: #c6b3e7;  /* purple (bright_purple) */
+  /* Content hues (project cards). Everrose's non-green hues, all set to one
+     lightness and saturation (OKLCH L .80, C .075) so they read as a family.
+     Green/aqua is kept for links only. */
+  --red:    #eaabaa;  /* faded_red */
+  --orange: #e8af96;  /* faded_orange */
+  --yellow: #d5ba86;  /* faded_yellow */
+  --azure:  #92c5ea;  /* note */
+  --purple: #c6b3e7;  /* bright_purple */
+  --mauve:  #e2abc8;  /* h3 */
   --shadow:      0 24px 60px -20px rgba(0, 0, 0, .55);
   color-scheme: dark;
 
@@ -76,17 +78,19 @@
   --btn-hover:   #404c51;
   --topo-line:   #9aa79d;
   --topo-glow:   #4a9fd8;  /* note (azure) */
-  --eyebrow:     #376f95;  /* azure, same as --hue-3 */
+  --eyebrow:     #376f95;  /* azure, same as --azure */
   --underline:   #d77f48;  /* dim_orange */
   --focus:       #376f95;
   --warm-glow:   #dbbc7f;  /* faded_yellow: sunlit corner */
   --warm-glow-strength: 30%;
   --glow-edge:   100%;
-  /* Same four hues at OKLCH L .52, C .085: dark enough to read on cream */
-  --hue-1: #945455;  /* red */
-  --hue-2: #806429;  /* yellow */
-  --hue-3: #376f95;  /* azure */
-  --hue-4: #725d92;  /* purple */
+  /* Same six hues at OKLCH L .52, C .085: dark enough to read on cream */
+  --red:    #945455;
+  --orange: #91583e;
+  --yellow: #806429;
+  --azure:  #376f95;
+  --purple: #725d92;
+  --mauve:  #8c5474;
   --shadow:      0 24px 60px -24px rgba(39, 47, 52, .25);
   color-scheme: light;
 }
@@ -115,7 +119,7 @@ p { margin: 0 0 1em; }
 a { color: var(--link); text-decoration: none; transition: color .15s, border-color .15s; }
 a:hover { color: var(--link-hover); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
-::selection { background: color-mix(in srgb, var(--hue-3) 30%, transparent); }
+::selection { background: color-mix(in srgb, var(--azure) 30%, transparent); }
 
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 clamp(20px, 4vw, 40px); }
 .skip { position: absolute; left: -999px; top: 8px; z-index: 100; background: var(--btn-bg); color: var(--btn-text); padding: 8px 14px; border-radius: var(--radius-small); }
@@ -285,13 +289,15 @@ a:hover { color: var(--link-hover); }
 button.card { cursor: pointer; }
 button.card:hover { border-color: var(--border-strong); background: var(--surface-2); transform: translateY(-3px); box-shadow: var(--shadow); }
 .card-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 40px; font-size: .88rem; }
-/* Each card takes a hue by position (content.js adds hue-1…4 in turn);
-   it colours the tag and the card's border light. */
-.cards > li { --card-hue: var(--muted); }
-.cards > li.hue-1 { --card-hue: var(--hue-1); }
-.cards > li.hue-2 { --card-hue: var(--hue-2); }
-.cards > li.hue-3 { --card-hue: var(--hue-3); }
-.cards > li.hue-4 { --card-hue: var(--hue-4); }
+/* Each card takes the next hue in this cycle; it colours the tag and the
+   card's border light. The order keeps close hues (red/orange/mauve) away
+   from each other, side by side and one row down in a 3-column grid. */
+.cards > li:nth-child(6n+1) { --card-hue: var(--red); }
+.cards > li:nth-child(6n+2) { --card-hue: var(--azure); }
+.cards > li:nth-child(6n+3) { --card-hue: var(--yellow); }
+.cards > li:nth-child(6n+4) { --card-hue: var(--purple); }
+.cards > li:nth-child(6n+5) { --card-hue: var(--orange); }
+.cards > li:nth-child(6n+6) { --card-hue: var(--mauve); }
 .card-tag { font-weight: 500; font-size: .9rem; color: var(--card-hue); }
 
 /* Border light: follows the cursor along the card edges only, nothing inside.

@@ -211,7 +211,7 @@
 
     var host = $('#project-cards');
     projects.forEach(function (p, i) {
-      var li = el('li', 'reveal hue-' + (i % 4 + 1));  // colours cycle by position
+      var li = el('li', 'reveal');  // its colour comes from its position (style.css)
       li.style.transitionDelay = (i % 3) * 80 + 'ms';
       var hasBody = !!str(p.body);
       var card = el(hasBody ? 'button' : 'div', 'card');
