@@ -166,7 +166,7 @@
   var hero = topo();
 
   var w = 0, h = 0, t0 = performance.now();
-  var IDLE_MS = 1500;
+  var IDLE_MS = 750;
   var pointer = { x: 0, y: 0, active: false, moved: 0 };
   var running = false, visible = true;
 
