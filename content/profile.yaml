@@ -34,7 +34,7 @@ photo: content/ElijahHeadshot.jpg
 # ── About ────────────────────────────────────────────────────────────────────
 
 about:
-  # Under the headline at the top (keep it to one or two sentences).
+  # Not shown on the site at the moment (it used to sit under the headline).
   teaser: >
     I am researching what can be proved about opaque systems.
     Outside of that, I enjoy parkour, through-hiking and fantasy world-building.

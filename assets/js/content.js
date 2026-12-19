@@ -95,7 +95,6 @@
     window.SiteProfile = p;
     if (window.renderHeroVariant) window.renderHeroVariant();
     setText('[data-field="open_to"]', plain(p.open_to));
-    paragraphs(about.teaser, $('#about-teaser'));
 
     // Email: written as "name [at] domain [dot] com" in the file.
     var email = str(p.email)

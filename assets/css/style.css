@@ -243,8 +243,6 @@ a:hover { color: var(--link-hover); }
 }
 .hv-switch button:hover { background: var(--surface-2); }
 .hv-switch button[aria-pressed="true"] { background: var(--btn-bg); color: var(--btn-text); }
-.lede { font-size: clamp(1.1rem, 1.6vw, 1.25rem); max-width: 600px !important; margin-top: 28px; }
-.lede p { margin: 0; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 36px; align-items: center; }
 .hero-links { list-style: none; padding: 0; margin: 32px 0 0; display: flex; flex-wrap: wrap; gap: 24px; font-size: .95rem; }
 .hero-links a { color: var(--muted); border-bottom: 1px solid var(--border-strong); padding-bottom: 2px; }
