@@ -1,16 +1,15 @@
 /*
- * TEMPORARY: four candidate hero headings to compare. Pick one with the
- * switcher in the bottom-left corner, or with ?hero=a|b|c|d in the URL.
+ * TEMPORARY: three candidate hero headings to compare. Pick one with the
+ * switcher in the bottom-left corner, or with ?hero=a|c|e in the URL.
  * Once one is chosen, it moves into index.html/content.js and this file goes.
  */
 (function () {
   'use strict';
 
   var VARIANTS = {
-    a: 'Name as headline',
-    b: 'One sentence',
+    a: 'Name as headline, tagline as subtitle',
     c: 'Name + tagline, equal size',
-    d: 'Research question'
+    e: 'Name + tagline, tagline at 70%'
   };
 
   function el(tag, cls, text) {
@@ -23,7 +22,6 @@
     var v = new URLSearchParams(location.search).get('hero');
     return VARIANTS[v] ? v : 'a';
   }
-  function lowerFirst(s) { return s ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
 
   function render() {
     var p = window.SiteProfile;
@@ -44,25 +42,12 @@
       head.appendChild(h1);
       head.appendChild(el('p', 'hv-tag', tag));
       if (sub) head.appendChild(el('p', 'hv-sub', sub));
-    } else if (v === 'b') {
-      h1.appendChild(el('strong', null, name));
-      h1.appendChild(document.createTextNode(
-        ' researches ' + lowerFirst(tag) + ', alongside a Maths & Computing degree at Imperial.'));
-      head.appendChild(h1);
-    } else if (v === 'c') {
+    } else {  // c and e share markup; style.css sizes the second line
       h1.appendChild(el('span', 'hv-l1', name));
       h1.appendChild(el('span', 'hv-l2', tag));
       head.appendChild(h1);
       if (sub) head.appendChild(el('p', 'hv-sub', sub));
-    } else {
-      head.appendChild(el('p', 'hv-kicker', name));
-      h1.textContent = 'What can be proved about opaque systems?';
-      head.appendChild(h1);
-      head.appendChild(el('p', 'hv-sub', [tag, 'Imperial, London'].filter(Boolean).join(' · ')));
     }
-    // D's headline is the teaser's question, so don't repeat the teaser under it.
-    var teaser = document.getElementById('about-teaser');
-    if (teaser) teaser.hidden = v === 'd';
 
     document.querySelectorAll('.hv-switch button').forEach(function (b) {
       b.setAttribute('aria-pressed', b.dataset.v === v);
