@@ -34,23 +34,23 @@ def font(name, size):
 
 
 BG, TILE, BORDER = (13, 13, 15), (22, 22, 25), (37, 37, 42)
-TEXT, MUTED, ACCENT, FILL = (240, 239, 233), (142, 140, 134), (167, 139, 250), (124, 58, 237)
+TEXT, MUTED, ACCENT, FILL = (240, 239, 233), (142, 140, 134), (201, 144, 189), (143, 74, 131)
 
 
 # --------------------------------------------------------------------------
 # Icons
 # --------------------------------------------------------------------------
 def icon(size, rounded=True):
-    """Violet square with the monogram in Geist, drawn at 8x then downsampled."""
+    """Plum square with the monogram in Cabin, drawn at 8x then downsampled."""
     s = 8
     n = size * s
     img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     if rounded:
-        d.rounded_rectangle([0, 0, n - 1, n - 1], radius=int(n * 0.22), fill=FILL + (255,))
+        d.rounded_rectangle([0, 0, n - 1, n - 1], radius=int(n * 0.1), fill=FILL + (255,))
     else:
         d.rectangle([0, 0, n - 1, n - 1], fill=FILL + (255,))
-    f = font("geist-600.ttf", int(n * 0.5))
+    f = font("cabin-600.ttf", int(n * 0.5))
     track = -0.04 * n * 0.5  # tight tracking, like the name on the site
     widths = [f.getlength(c) for c in MONOGRAM]
     x = (n - (sum(widths) + track * (len(MONOGRAM) - 1))) / 2
@@ -112,7 +112,7 @@ def noise(x, y, z):
 def og_image():
     S = 2  # supersample
     W, H = 1200 * S, 630 * S
-    M, R = 36 * S, 28 * S
+    M, R = 36 * S, 8 * S
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img, "RGBA")
     d.rounded_rectangle([M, M, W - M, H - M], R, fill=TILE)
@@ -133,11 +133,22 @@ def og_image():
                            + 0.45 * noise(x * 0.012 + 40, y * 0.012, Z * 1.6)
                            + HILL * math.exp(-(dx * dx + dy * dy) / (2 * SIGMA * SIGMA)))
 
+    # Lines fade with distance from the spotlight, as on the site (330px and 5%
+    # there; the distance is scaled up because this tile is wider).
+    FADE, FLOOR = 460, 0.05
+    STOPS = [(0, 1), (0.35, 0.8), (0.7, 0.25), (1, 0)]
+
+    def spotlight(dist):
+        p = min(1, dist / FADE)
+        for (p0, k0), (p1, k1) in zip(STOPS, STOPS[1:]):
+            if p <= p1:
+                return FLOOR + (1 - FLOOR) * _lerp(k0, k1, (p - p0) / (p1 - p0))
+
     def style(xa, ya, xb, yb, major):
         mx, my = (xa + xb) / 2, (ya + yb) / 2
         # keep the bottom-left (name area) calm
         fadev = max(0.0, min(1.0, (500 - my) / 230)) if mx < 820 else max(0.0, min(1.0, (580 - my) / 120))
-        base_a = (0.48 if major else 0.26) * fadev
+        base_a = (0.48 if major else 0.26) * fadev * spotlight(math.hypot(mx - hx, my - hy))
         k = max(0.0, 1 - math.hypot(mx - hx, my - hy) / 230) * 0.9
         col = tuple(int(MUTED[c] + (ACCENT[c] - MUTED[c]) * min(1, k * 1.4)) for c in range(3))
         alpha = max(base_a, k) * (fadev if k < 0.05 else 1)
@@ -176,9 +187,8 @@ def og_image():
         width = (1.4 if col[:3] != MUTED else 1.0) * S
         d.line([(pa[0] * S, pa[1] * S), (pb[0] * S, pb[1] * S)], fill=col, width=max(1, round(width)))
 
-    d.text((96 * S, 400 * S), NAME, font=font("geist-600.ttf", 124 * S), fill=TEXT, anchor="ls")
-    d.text((100 * S, 470 * S), URL, font=font("geistmono-400.ttf", 30 * S), fill=MUTED, anchor="ls")
-    d.rounded_rectangle([100 * S, 508 * S, 160 * S, 514 * S], 3 * S, fill=FILL)
+    d.text((96 * S, 400 * S), NAME, font=font("cabin-600.ttf", 124 * S), fill=TEXT, anchor="ls")
+    d.text((100 * S, 470 * S), URL, font=font("cabin-400.ttf", 30 * S), fill=MUTED, anchor="ls")
 
     # clip to the rounded tile, then draw its border
     mask = Image.new("L", (W, H), 0)

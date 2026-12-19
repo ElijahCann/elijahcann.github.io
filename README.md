@@ -2,33 +2,30 @@
 
 Personal website. Plain HTML/CSS/JS — no build step, deployable as-is on GitHub Pages.
 
+## Editing content
+
+**All text lives in [`content/`](content/README.md)** — see the guide there.
+You shouldn't need to touch the code to update the site.
+
 ## Structure
 
 ```
-index.html                  The page: bento grid of tiles + the panels they open
+content/                    ← your text and files (profile, work, projects, CV, photo)
+index.html                  Page template (only the <head> link-preview text is edited here)
 404.html                    Custom not-found page
 assets/css/style.css        Styles; colours/fonts are tokens at the top
-assets/js/projects.js       Project list (edit this to add/change projects)
-assets/js/main.js           Panels + URL routing, cursor glow, theme toggle
+assets/js/content.js        Reads content/*.yaml and fills the page
+assets/js/main.js           Panels + URL routing, border light, theme toggle
 assets/js/hero.js           Topographic-lines animation in the name tile
-assets/cv.pdf               CV linked from the grid and the Work panel
+assets/vendor/js-yaml.min.js YAML parser (MIT)
 assets/og-image.png         Link-preview image (1200×630)
-assets/apple-touch-icon.png iOS home-screen icon
 assets/favicon-*.png        Tab icons (plus favicon.ico at the root)
 tools/make_images.py        Regenerates the preview image + icons (needs Pillow)
 .nojekyll                   Tells GitHub Pages to serve files untouched
 ```
 
-## Editing content
-
-- Search `index.html` for `TODO` to find every placeholder.
-- **Projects:** add an entry to `assets/js/projects.js` (newest first). The first
-  three show on the grid; with more than three an "All projects" link appears.
-- **CV:** replace `assets/cv.pdf`.
-- Every panel has its own URL: `/#about`, `/#work`, `/#projects`, `/#<project-slug>`.
-
-After editing CSS/JS, bump the `?v=` number on the `<link>`/`<script>` tags in
-`index.html` (and the stylesheet in `404.html`) so browsers fetch the new files.
+After changing CSS/JS (not content), bump the `?v=` number on the `<link>`/`<script>`
+tags in `index.html` (and the stylesheet in `404.html`) so browsers fetch the new files.
 
 ## Local preview
 

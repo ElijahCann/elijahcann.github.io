@@ -71,11 +71,24 @@
     return g;
   }
 
+  // Grey for the unlit lines: full strength at the spotlight, fading with distance
+  // until r. floor = how much of the strength is left beyond that (0 = none).
+  function fadingGrey(x, y, r, strength, floor) {
+    function at(k) { return rgba(colours.muted, strength * (floor + (1 - floor) * k)); }
+    var g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, at(1));
+    g.addColorStop(0.35, at(0.8));
+    g.addColorStop(0.7, at(0.25));
+    g.addColorStop(1, at(0));
+    return g;
+  }
+
   // ---- Topographic effect ----------------------------------------------
   // Returns { resize(w, h), draw(t, p) }: t = seconds, p = cursor in tile px.
   function topo() {
     var CELL = 7, STEP = 0.1, BASE = -1.5, MAJOR = 5;
     var HILL = 0.65, SIGMA = 115;  // low, broad swell rather than a sharp peak
+    var FADE = 330, FLOOR = 0.05;  // px from the spotlight where the fade ends; what's left beyond it (0-1)
     var cols, rows, field, w, h;
     var hill = { x: 0, y: 0, ready: false };
     return {
@@ -137,8 +150,8 @@
         }
         ctx.lineCap = 'round';
         ctx.lineWidth = 1;
-        ctx.strokeStyle = rgba(colours.muted, 0.26); ctx.stroke(minor);
-        ctx.strokeStyle = rgba(colours.muted, 0.48); ctx.stroke(major);
+        ctx.strokeStyle = fadingGrey(hill.x, hill.y, FADE, 0.26, FLOOR); ctx.stroke(minor);
+        ctx.strokeStyle = fadingGrey(hill.x, hill.y, FADE, 0.48, FLOOR); ctx.stroke(major);
         ctx.lineWidth = 1.2;
         ctx.strokeStyle = accentLight(hill.x, hill.y, 230, 0.9);
         ctx.stroke(minor); ctx.stroke(major);
