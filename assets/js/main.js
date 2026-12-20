@@ -152,18 +152,17 @@
       function check() {
         queued = false;
         if (getComputedStyle(split).gridTemplateColumns.split(' ').length < 2) { if (mode !== 'start') setMode('start'); return; }
-        var r = split.getBoundingClientRect(), vh = window.innerHeight, h = aside.offsetHeight;
-        var pinTop = parseFloat(getComputedStyle(split).getPropertyValue('--pin-top')) || 0;
+        var r = split.getBoundingClientRect(), vh = window.innerHeight;
         // Off screen: rest it, unpinned, where sticky would have left it (the
         // bottom of the section if you've scrolled past, else the top). Unseen.
         if (r.bottom <= 0) { if (mode !== 'end') setMode('end'); return; }
         if (r.top >= vh) { if (mode !== 'start') setMode('start'); return; }
-        if (mode === 'pinned') return;
-        // Where sticky would put it, vs where it is now; pin only if they match,
-        // so pinning never moves it.
-        var stickyTop = Math.min(Math.max(r.top, pinTop), r.bottom - h);
-        var nowTop = mode === 'end' ? r.bottom - h : r.top;
-        if (Math.abs(stickyTop - nowTop) < 1) setMode('pinned');
+        // On screen: pin. In a normal scroll the first frame it's on screen is
+        // always one where pinning doesn't move it (coming down, it's still below
+        // the stick line; coming back up, it's resting where sticky leaves it).
+        // After a jump or a very fast scroll (e.g. the About link from further
+        // down) it lands where it belongs, while everything else is moving too.
+        if (mode !== 'pinned') setMode('pinned');
       }
       function queue() { if (!queued) { queued = true; requestAnimationFrame(check); } }
       window.addEventListener('scroll', queue, { passive: true });
