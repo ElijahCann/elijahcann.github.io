@@ -80,19 +80,49 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
+    // The underline follows the section in the middle of the screen. After you
+    // click a section link it goes straight to that section and holds there until
+    // the scroll settles, so it doesn't flick across the sections passed on the way.
     var links = {};
     document.querySelectorAll('.nav-links a').forEach(function (a) { links[a.hash.slice(1)] = a; });
-    var spy = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        var a = links[e.target.id];
-        if (!a) return;
-        if (e.isIntersecting) {
-          Object.keys(links).forEach(function (k) { links[k].classList.remove('is-active'); });
-          a.classList.add('is-active');
-        } else a.classList.remove('is-active');
-      });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    document.querySelectorAll('main > section[id]').forEach(function (s) { spy.observe(s); });
+    var sections = [].slice.call(document.querySelectorAll('main > section[id]'));
+    var navLock = false, settleTimer = null, maxTimer = null;
+    function setActive(id) {
+      Object.keys(links).forEach(function (k) { links[k].classList.toggle('is-active', k === id); });
+    }
+    function sectionInView() {
+      var y = window.innerHeight * 0.45;
+      for (var i = 0; i < sections.length; i++) {
+        var r = sections[i].getBoundingClientRect();
+        if (r.top <= y && r.bottom > y) return sections[i].id;
+      }
+      return null;
+    }
+    function track() { if (!navLock) setActive(sectionInView()); }
+    function unlock() {
+      clearTimeout(settleTimer); clearTimeout(maxTimer);
+      navLock = false;
+      track();
+    }
+    // Called by the in-page link handler below.
+    function lockNavTo(id) {
+      setActive(id);
+      navLock = true;
+      clearTimeout(settleTimer); clearTimeout(maxTimer);
+      settleTimer = setTimeout(unlock, 200);   // if it never scrolls (already there)
+      maxTimer = setTimeout(unlock, 2000);     // safety net
+    }
+    var trackFrame = null;
+    window.addEventListener('scroll', function () {
+      if (navLock) {   // still moving: wait until 150ms without scrolling
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(unlock, 150);
+        return;
+      }
+      if (!trackFrame) trackFrame = requestAnimationFrame(function () { trackFrame = null; track(); });
+    }, { passive: true });
+    window.addEventListener('resize', track);
+    track();
 
     // ---- Scroll reveal -------------------------------------------------------
     var reveal = new IntersectionObserver(function (entries) {
@@ -366,6 +396,7 @@
       var how = reduceMotionNav ? 'instant' : 'smooth';
       // #top (your name in the bar) goes right to the top of the page; scrolling
       // to the hero itself would leave the sticky bar covering its top.
+      lockNavTo(target.id);
       if (target.id === 'top') window.scrollTo({ top: 0, behavior: how });
       else target.scrollIntoView({ behavior: how });
       if (location.hash) history.replaceState(null, '', location.pathname + location.search);
