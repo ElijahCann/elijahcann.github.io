@@ -334,6 +334,14 @@ button.card:hover .card-more { color: var(--link-hover); }
 button.card:hover .card-more span { transform: translateX(3px); }
 .card-soon { margin-top: auto; color: var(--faint); font-size: .92rem; }
 
+/* Cards fading out (closing) or about to fade in (opening): see main.js */
+@media (prefers-reduced-motion: no-preference) {
+  .js .cards > li.is-out {
+    opacity: 0; transform: translateY(14px);
+    transition: opacity .25s ease, transform .3s ease;
+    transition-delay: 0s !important;
+  }
+}
 .cards-more { display: flex; justify-content: center; margin-top: 40px; }
 .cards-more[hidden] { display: none; }
 

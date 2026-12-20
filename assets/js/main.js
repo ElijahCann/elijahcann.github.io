@@ -96,6 +96,97 @@
       }, { passive: true });
     })();
 
+    // ---- Projects: two rows, then "Show all" -------------------------------
+    // How many cards fit in ROWS rows depends on the screen width (the grid has
+    // 1–3 columns), so this is worked out again whenever the window resizes.
+    // Opening/closing animates the grid's height while the cards fade.
+    (function projectsMore() {
+      var ROWS = 2;          // rows shown before "Show all"
+      var MIN_SINGLE = 3;    // on a one-column (phone) layout, show this many
+      var DURATION = 550;    // ms for the open/close animation
+
+      var grid = document.getElementById('project-cards');
+      var wrap = document.querySelector('.cards-more');
+      var toggle = document.getElementById('projects-toggle');
+      var items = [].slice.call(grid.children);
+      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var open = false, animating = false, shown = 0;
+
+      function columns() {
+        return getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length || 1;
+      }
+      function label() {
+        toggle.textContent = open ? 'Show fewer' : 'Show all ' + items.length + ' projects';
+        toggle.setAttribute('aria-expanded', open);
+      }
+      // Set which cards show for the current width, without animating.
+      function layout() {
+        if (animating) return;
+        var c = columns();
+        shown = c === 1 ? MIN_SINGLE : c * ROWS;
+        var extra = items.length > shown;
+        wrap.hidden = !extra;
+        if (!extra) open = false;
+        items.forEach(function (li, i) { li.hidden = !open && i >= shown; });
+        label();
+      }
+      function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+      // Animate the grid's height (and optionally the scroll position) together.
+      function animate(from, to, scrollDelta, done) {
+        var root = document.documentElement, y0 = window.scrollY, t0 = null;
+        animating = true;
+        grid.style.overflow = 'hidden';
+        root.style.overflowAnchor = 'none';   // we steer the scroll ourselves
+        grid.style.height = from + 'px';
+        requestAnimationFrame(function step(now) {
+          if (t0 === null) t0 = now;
+          var k = Math.min(1, (now - t0) / DURATION), e = ease(k);
+          grid.style.height = (from + (to - from) * e) + 'px';
+          if (scrollDelta) window.scrollTo(0, y0 + scrollDelta * e);
+          if (k < 1) return requestAnimationFrame(step);
+          grid.style.height = grid.style.overflow = root.style.overflowAnchor = '';
+          animating = false;
+          done();
+        });
+      }
+
+      toggle.addEventListener('click', function () {
+        if (animating) return;
+        var extras = items.slice(shown);
+        var from = grid.getBoundingClientRect().height;
+        open = !open;
+        label();
+        if (reduceMotion) return layout();
+
+        if (open) {
+          // Show them in their faded-out state, measure, then let them fade in.
+          extras.forEach(function (li) { li.hidden = false; li.classList.add('is-out', 'is-in'); });
+          var to = grid.getBoundingClientRect().height;
+          grid.style.height = from + 'px';
+          void grid.offsetHeight;
+          extras.forEach(function (li) { li.classList.remove('is-out'); });
+          animate(from, to, 0, function () {});
+        } else {
+          var to2 = items[shown - 1].getBoundingClientRect().bottom - grid.getBoundingClientRect().top;
+          // If the button is on screen, scroll with it so it stays under the cursor.
+          var r = toggle.getBoundingClientRect();
+          var inView = r.top < window.innerHeight && r.bottom > 0;
+          extras.forEach(function (li) { li.classList.add('is-out'); });
+          animate(from, to2, inView ? -(from - to2) : 0, function () {
+            extras.forEach(function (li) { li.hidden = true; li.classList.remove('is-out'); });
+          });
+        }
+      });
+
+      var pending = false;
+      window.addEventListener('resize', function () {
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(function () { pending = false; layout(); });
+      });
+      layout();
+    })();
+
     // ---- Project panel + URL routing ---------------------------------------
     // Each project opens at #<project-slug>, so it can be linked to directly and
     // the Back button closes it. Section links (#about etc.) just scroll.

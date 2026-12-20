@@ -6,9 +6,6 @@
 (function () {
   'use strict';
 
-  // How many project cards show before the "Show all" button (6 = two rows).
-  var PROJECTS_SHOWN = 6;
-
   // Section anchors on the page; a project can't take one of these as its link.
   var RESERVED = ['top', 'main', 'about', 'projects', 'work', 'contact'];
 
@@ -235,26 +232,6 @@
       li.appendChild(card);
       host.appendChild(li);
     });
-
-    // Only the first PROJECTS_SHOWN cards show until "Show all" is pressed.
-    var extra = [].slice.call(host.children, PROJECTS_SHOWN);
-    if (extra.length) {
-      var more = $('.cards-more'), toggle = $('#projects-toggle');
-      var showAll = 'Show all ' + projects.length + ' projects', showFewer = 'Show fewer';
-      function set(open) {
-        extra.forEach(function (li) { li.hidden = !open; });
-        toggle.textContent = open ? showFewer : showAll;
-        toggle.setAttribute('aria-expanded', open);
-      }
-      toggle.addEventListener('click', function () {
-        var open = toggle.getAttribute('aria-expanded') !== 'true';
-        set(open);
-        // Collapsing can leave the button far above the viewport: bring it back.
-        if (!open) toggle.scrollIntoView({ block: 'nearest' });
-      });
-      set(false);
-      more.hidden = false;
-    }
 
     // Fills the project panel; main.js opens it for #<slug> links.
     window.SiteProjects = {
