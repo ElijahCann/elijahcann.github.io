@@ -42,19 +42,21 @@ about:
   # The About section. Leave a blank line between paragraphs.
   # You can use **bold**, *italics* and [links](https://example.com).
   bio: |
-    I think the AI race cannot stop until all parties 
-    can trust that a treaty is being followed, so I aim to prove procedures 
-    implemented in a possible treaty would catch cheating. I study Maths & 
-    Computing at Imperial College London and research AI compute
-    verification part time: how we can check claims about what AI
-    hardware is being used for, and what mathematical guarantees we can place
-    on those checks.
+    I believe the AI race cannot stop until all parties can trust that a 
+    treaty is being followed, so I aim to prove that verification procedures 
+    implemented in a prospective treaty would both be accurate and catch cheating. 
+    I study Maths & Computing at Imperial College London and research AI 
+    compute verification part time: how we can check claims about what AI 
+    hardware is being used for, and what mathematical guarantees we can place on 
+    those checks.
   
     In autumn 2026 I was a research resident at Impact First. I tested whether
     LLM-judge error undermines MASK, a leading honesty benchmark. I found that the
     choice of judge did shift scores, but that the choice of token cap and metric
     moved them by up to ten times as much, so it is important that these choices
-    are reported.
+    are reported. I was offered an extension to work on theory research into AI
+    treaty protocols for three further months following this, which I am currently
+    doing.
   
     Before that, I spent a summer at Durham University working on high-performance
     computing, where I built a public demo simulating how data moves between 
@@ -69,6 +71,6 @@ about:
   HPC, Quantum computing]
 
   outside_work: |
-    I do parkour weekly with Imperial parkour society; enjoy through-hiking and 
-    most recently did the Camino de Santiago; and develop a fantasy world
-    in my spare time.
+    I do parkour weekly with Imperial parkour society.I also enjoy through-
+    hiking and most recently did the Camino de Santiago. In my spare time, I 
+    develop a fantasy world.
