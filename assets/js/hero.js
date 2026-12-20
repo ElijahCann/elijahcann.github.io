@@ -11,7 +11,9 @@
  *   STEP           spacing between contour levels (smaller = more lines)
  *   CELL           drawing resolution in px (smaller = smoother, slower);
  *                  CELL_SMALL is used on heroes narrower than SMALL_W (phones)
- *   FPS            frame-rate cap (the terrain drifts slowly, so 30 looks smooth)
+ *   FPS            frame rate while the spotlight is resting or drifting (the
+ *                  terrain moves slowly, so 30 looks smooth); while it moves faster
+ *                  than FAST_PX px per 60fps frame, every frame is drawn
  *   accentLight(…, radius, strength) at the end of draw(): the glow
  *   IDLE_MS        how long the cursor must rest before the spotlight wanders off
  * Colours come from --topo-line and --topo-glow in style.css.
@@ -95,7 +97,7 @@
   function topo() {
     var CELL = 7, STEP = 0.1, BASE = -1.5, MAJOR = 5;
     var CELL_SMALL = 10, SMALL_W = 720;  // coarser grid on phones: about half the work
-    var lastT = null;
+    var lastT = null, speed = 0;   // speed: px the hill moved per 60fps frame
     var HILL = 0.65, SIGMA = 115;  // low, broad swell rather than a sharp peak
     var FADE = 330, FLOOR = 0.05;  // px from the spotlight where the fade ends; what's left beyond it (0-1)
     var GLOW = 260;                // px radius of the coloured light
@@ -106,6 +108,7 @@
     var cols, rows, field, w, h;
     var hill = { x: 0, y: 0, ready: false };
     return {
+      speed: function () { return speed; },
       resize: function (W, H) {
         k = Math.min(SCALE_MAX, Math.max(SCALE_MIN, W / REF_W));
         w = W; h = H;
@@ -120,7 +123,9 @@
         var frames = lastT === null ? 1 : Math.min(4, (t - lastT) * 60);
         lastT = t;
         var ease = 1 - Math.pow(1 - 0.035, frames);
-        hill.x += (p.x - hill.x) * ease; hill.y += (p.y - hill.y) * ease;
+        var mx = (p.x - hill.x) * ease, my = (p.y - hill.y) * ease;
+        hill.x += mx; hill.y += my;
+        speed = Math.hypot(mx, my) / frames;
         var z = t * 0.025, sig = SIGMA * k, s2 = 2 * sig * sig, i, j;
         for (j = 0; j < rows; j++) {
           for (i = 0; i < cols; i++) {
@@ -225,12 +230,15 @@
     hero.resize(w, h);
     if (reduceMotion) frame(performance.now());
   }
-  // Capped at FPS: the browser asks for a frame at the screen's rate (60, 120…)
-  // and we draw only every 1/FPS s. Halves the work with no visible difference.
-  var FPS = 30, lastDraw = 0;
+  // The browser asks for a frame at the screen's rate (60, 120…). While the
+  // spotlight is resting or drifting we draw only FPS times a second (half the
+  // work, no visible difference); while it's sweeping fast to catch the cursor
+  // we draw every frame, so big moves stay smooth.
+  var FPS = 30, FAST_PX = 1.5, lastDraw = 0;
   function loop(now) {
     if (!running) return;
-    if (now - lastDraw >= 1000 / FPS - 2) { lastDraw = now; frame(now); }
+    var interval = hero.speed() > FAST_PX ? 0 : 1000 / FPS - 2;
+    if (now - lastDraw >= interval) { lastDraw = now; frame(now); }
     requestAnimationFrame(loop);
   }
   function start() {
