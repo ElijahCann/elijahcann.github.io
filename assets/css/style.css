@@ -43,6 +43,8 @@
   --focus:       #eb6f92;
   --warm-glow:   #eb6f92;  /* soft glow in the contact band */
   --glow-edge:   85%;      /* project-card border light strength */
+  --card-lift:   #404c51;  /* bg3: project card on hover */
+  --card-wash:   6%;       /* how much of the card's colour tints it on hover */
   /* Content hues (project cards): six hues 45° apart round the OKLCH wheel,
      skipping the greens (kept for links), at one lightness and saturation
      (L .80, C .09) so they read as a family. Close to everrose's own hues
@@ -87,6 +89,8 @@
   --warm-glow:   #dbbc7f;  /* faded_yellow: sunlit corner */
   --warm-glow-strength: 30%;
   --glow-edge:   100%;
+  --card-lift:   #ffffff;  /* brighter than the cream card, so hover lifts */
+  --card-wash:   0%;       /* the dark light-mode hues would only grey it */
   /* Same six hues at OKLCH L .52, C .10: dark enough to read on cream
      (sky at C .09, the most a screen can show at that lightness) */
   --rose:   #954f6c;
@@ -295,7 +299,13 @@ a:hover { color: var(--link-hover); }
   transition: border-color .25s, background-color .25s, transform .25s, box-shadow .25s;
 }
 button.card { cursor: pointer; }
-button.card:hover { border-color: var(--border-strong); background: var(--surface-2); transform: translateY(-3px); box-shadow: var(--shadow); }
+/* Hover lifts the card: lighter than at rest (in both modes), with a border
+   (and in dark mode a faint wash) of the card's own colour */
+button.card:hover {
+  border-color: color-mix(in srgb, var(--card-hue) 35%, var(--border-strong));
+  background: color-mix(in srgb, var(--card-hue) var(--card-wash), var(--card-lift));
+  transform: translateY(-3px); box-shadow: var(--shadow);
+}
 .card-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 40px; font-size: .88rem; }
 /* Each card takes the next hue in this cycle; it colours the tag and the
    card's border light. In a 3-column grid, cards side by side or one row
