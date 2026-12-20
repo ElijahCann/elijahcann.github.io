@@ -19,7 +19,7 @@
 #   org: Impact First
 #   start: 2027
 #   end: present
-#   summary: # TODO: not in CV
+#   summary: 
 
 - type: experience
   title: Research Resident
@@ -27,27 +27,35 @@
   start: 2026
   end: 2026
   summary: >
-    Tested whether judge error undermines the validity of MASK, a leading LLM honesty
-    benchmark, through a pre-registered study; using 600 blind hand labels and rerun
-    noise, found judge choice shifts scores (p=0.0002), but metric and token-cap choices
-    move them up to 10× more, so reporting these choices is vital for model honesty
-    comparisons. Stress-tested my findings by auditing my labels and simulating 20%
-    labeller noise, reporting which claims weakened. Supervised by Ignacio Roldán.
+    Performed empirical AI safety research evaluating the robustness of MASK, a 
+    leading honesty benchmark. Developed a pipeline to make API calls and coworked
+    with Claude to create an analysis pipeline. Wrote results into a preprint
+    and presented findings both in a Less Wrong post and at a poster evening. 
+    Supervised by Ignacio Roldán.
 
 - type: experience
   title: High Performance Computing Intern
   org: Durham University
   start: 2026
   end: 2026
-  summary: >
+  summary: > 
     Modelled COSMA-style job allocation as a graph allocation problem over a network of
     160 processors and 5 memory units, with half-duplex switch constraints, using BFS
     based clustering to reduce data transfer times; validated the design against random
     allocation and naive wire serialisation baselines over 10,000 runs, reducing wire
-    collisions by up to 6.9×. Developed a Python MCP server giving LLM agents 15 tools to
+    collisions by up to 6.9×. 
+
+    Developed a Python MCP server giving LLM agents 15 tools to
     monitor jobs and query statistics on COSMA, designed to ensure the agent cannot modify
     the cluster: read-only fixed commands, validated inputs to block shell injection and
     timeouts on every call; presented to COSMA’s technical manager as a proof of concept.
+
+    Began development of a benchmark for the SWIFT physics simulation's I/O to 
+    implement into the h5bench suite. Implemented automatic testing of hydroschemes
+    in a team of 4. 
+
+    Performed maintainence on the COSMA cluster, including loading memory racks,
+    upgrading server hardware and rebooting nodes. 
 
 - type: education
   title: BEng Computing & Mathematics
@@ -63,9 +71,10 @@
   start: 2026
   end: 2026
   summary: >
-    Built a data pipeline cleaning and restructuring a word-association dataset (12,000+
-    cue words, ~1.2M associations) into SQL/JSON, powering a clinically deployed web-app
-    generating millions of practice questions for 150+ aphasic patients.
+    Worked with a clinician to develop a web app for use in aphasia therapy.
+    Pulled, cleaned and formatted data from the Small World of Words database to
+    generate several million questions to aid semantic rehabilitation. Worked with
+    Newcastle University to deploy the application to over 150 stroke patients.
 
 - type: experience
   title: Research Student
@@ -76,7 +85,8 @@
     Investigated the quantum Fourier transform’s computational advantage via
     representation theory of finite Abelian groups, deriving that it arises from the
     one-dimensionality of their irreducible representations; presented findings to Prof.
-    Jack Shotton and Patrick Creagh. Supervised by Patrick Creagh.
+    Jack Shotton and Patrick Creagh. Supervised by Patrick Creagh. My findings
+    were then utilised in writing my EPQ.
 
 - type: education
   title: "A-levels: A*A*A*A*A*"

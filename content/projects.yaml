@@ -74,6 +74,7 @@
     clinician, generating millions of practice questions for 150+ aphasic 
     patients.
   links:
+    - Code: https://github.com/ElijahCann/word-link
     - Website: https://word-link.co.uk
 
 - title: Educational LL(1) compiler
@@ -81,7 +82,9 @@
   year: 2025
   tags: [C++, Compilers, Education]
   body: |
-    Built an LL(1) compiler with a custom C-inspired grammar in C++, implementing static typing, semantic analysis and constant folding; adopted by a CS teacher as a teaching aid for classes of 30.
+    Built an LL(1) compiler with a custom C-inspired grammar in C++, 
+    implementing static typing, semantic analysis and constant folding; 
+    adopted by a CS teacher as a teaching aid for classes of 30.
   links: 
     - Code: https://github.com/ElijahCann/Educational-Compiler
 
