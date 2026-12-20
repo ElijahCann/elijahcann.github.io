@@ -306,7 +306,10 @@ a:hover { color: var(--link-hover); }
    column is on screen (see pinAbout). Always-sticky made Safari draw it late
    (it popped in) whenever it scrolled back into view. */
 .split-aside { align-self: start; }
-@media (min-width: 821px) { .split-aside.is-pinned { position: sticky; top: var(--pin-top); } }
+@media (min-width: 821px) {
+  .split-aside.is-pinned { position: sticky; top: var(--pin-top); }
+  .split-aside.at-end { align-self: end; }   /* where sticky leaves it once you've scrolled past */
+}
 .portrait { margin-top: 32px; width: 168px; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: var(--surface); }
 .portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .portrait:empty { display: none; }

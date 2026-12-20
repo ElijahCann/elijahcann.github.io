@@ -143,17 +143,27 @@
     (function pinAbout() {
       var aside = document.querySelector('#about .split-aside'), split = document.querySelector('#about .split');
       if (!aside || !split) return;
-      var pinned = false, queued = false;
+      var mode = 'start', queued = false;   // 'start' | 'pinned' | 'end'
+      function setMode(m) {
+        mode = m;
+        aside.classList.toggle('is-pinned', m === 'pinned');
+        aside.classList.toggle('at-end', m === 'end');
+      }
       function check() {
         queued = false;
-        var r = split.getBoundingClientRect(), vh = window.innerHeight;
+        if (getComputedStyle(split).gridTemplateColumns.split(' ').length < 2) { if (mode !== 'start') setMode('start'); return; }
+        var r = split.getBoundingClientRect(), vh = window.innerHeight, h = aside.offsetHeight;
         var pinTop = parseFloat(getComputedStyle(split).getPropertyValue('--pin-top')) || 0;
-        if (!pinned) {
-          // On screen, and not yet past the line it sticks at: nothing moves.
-          if (r.top >= pinTop && r.top < vh) { pinned = true; aside.classList.add('is-pinned'); }
-        } else if (r.bottom <= 0 || r.top >= vh) {
-          pinned = false; aside.classList.remove('is-pinned');   // off screen: unseen
-        }
+        // Off screen: rest it, unpinned, where sticky would have left it (the
+        // bottom of the section if you've scrolled past, else the top). Unseen.
+        if (r.bottom <= 0) { if (mode !== 'end') setMode('end'); return; }
+        if (r.top >= vh) { if (mode !== 'start') setMode('start'); return; }
+        if (mode === 'pinned') return;
+        // Where sticky would put it, vs where it is now; pin only if they match,
+        // so pinning never moves it.
+        var stickyTop = Math.min(Math.max(r.top, pinTop), r.bottom - h);
+        var nowTop = mode === 'end' ? r.bottom - h : r.top;
+        if (Math.abs(stickyTop - nowTop) < 1) setMode('pinned');
       }
       function queue() { if (!queued) { queued = true; requestAnimationFrame(check); } }
       window.addEventListener('scroll', queue, { passive: true });
