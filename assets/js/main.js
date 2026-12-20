@@ -363,7 +363,11 @@
       var target = document.getElementById(a.getAttribute('href').slice(1));
       if (!target || target.tagName === 'DIALOG') return;
       e.preventDefault();
-      target.scrollIntoView({ behavior: reduceMotionNav ? 'instant' : 'smooth' });
+      var how = reduceMotionNav ? 'instant' : 'smooth';
+      // #top (your name in the bar) goes right to the top of the page; scrolling
+      // to the hero itself would leave the sticky bar covering its top.
+      if (target.id === 'top') window.scrollTo({ top: 0, behavior: how });
+      else target.scrollIntoView({ behavior: how });
       if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     });
 
