@@ -9,7 +9,9 @@
  *   REF_W, SCALE_MIN/MAX  the spotlight (hill, fade, glow) is sized for a
  *                  REF_W-wide hero and scales with the width, within these limits
  *   STEP           spacing between contour levels (smaller = more lines)
- *   CELL           drawing resolution in px (smaller = smoother, slower)
+ *   CELL           drawing resolution in px (smaller = smoother, slower);
+ *                  CELL_SMALL is used on heroes narrower than SMALL_W (phones)
+ *   FPS            frame-rate cap (the terrain drifts slowly, so 30 looks smooth)
  *   accentLight(…, radius, strength) at the end of draw(): the glow
  *   IDLE_MS        how long the cursor must rest before the spotlight wanders off
  * Colours come from --topo-line and --topo-glow in style.css.
@@ -92,6 +94,8 @@
   // Returns { resize(w, h), draw(t, p) }: t = seconds, p = cursor in tile px.
   function topo() {
     var CELL = 7, STEP = 0.1, BASE = -1.5, MAJOR = 5;
+    var CELL_SMALL = 10, SMALL_W = 720;  // coarser grid on phones: about half the work
+    var lastT = null;
     var HILL = 0.65, SIGMA = 115;  // low, broad swell rather than a sharp peak
     var FADE = 330, FLOOR = 0.05;  // px from the spotlight where the fade ends; what's left beyond it (0-1)
     var GLOW = 260;                // px radius of the coloured light
@@ -105,13 +109,18 @@
       resize: function (W, H) {
         k = Math.min(SCALE_MAX, Math.max(SCALE_MIN, W / REF_W));
         w = W; h = H;
+        CELL = W < SMALL_W ? CELL_SMALL : 7;
         cols = Math.ceil(w / CELL) + 1; rows = Math.ceil(h / CELL) + 1;
         field = new Float32Array(cols * rows);
       },
       draw: function (t, p) {
         // Ease the hill toward the cursor so the terrain swells rather than jumps.
         if (!hill.ready) { hill.x = p.x; hill.y = p.y; hill.ready = true; }
-        hill.x += (p.x - hill.x) * 0.035; hill.y += (p.y - hill.y) * 0.035;
+        // 3.5% of the way per 60fps frame, scaled so any frame rate feels the same
+        var frames = lastT === null ? 1 : Math.min(4, (t - lastT) * 60);
+        lastT = t;
+        var ease = 1 - Math.pow(1 - 0.035, frames);
+        hill.x += (p.x - hill.x) * ease; hill.y += (p.y - hill.y) * ease;
         var z = t * 0.025, sig = SIGMA * k, s2 = 2 * sig * sig, i, j;
         for (j = 0; j < rows; j++) {
           for (i = 0; i < cols; i++) {
@@ -216,9 +225,12 @@
     hero.resize(w, h);
     if (reduceMotion) frame(performance.now());
   }
+  // Capped at FPS: the browser asks for a frame at the screen's rate (60, 120…)
+  // and we draw only every 1/FPS s. Halves the work with no visible difference.
+  var FPS = 30, lastDraw = 0;
   function loop(now) {
     if (!running) return;
-    frame(now);
+    if (now - lastDraw >= 1000 / FPS - 2) { lastDraw = now; frame(now); }
     requestAnimationFrame(loop);
   }
   function start() {

@@ -24,8 +24,8 @@ tools/make_images.py        Regenerates the preview image + icons (needs Pillow)
 .nojekyll                   Tells GitHub Pages to serve files untouched
 ```
 
-After changing CSS/JS (not content), bump the `?v=` number on the `<link>`/`<script>`
-tags in `index.html` (and the stylesheet in `404.html`) so browsers fetch the new files.
+GitHub Pages lets browsers cache files for about 10 minutes, so after pushing a CSS/JS
+change, returning visitors may see the old version briefly (a hard refresh skips it).
 
 ## Local preview
 

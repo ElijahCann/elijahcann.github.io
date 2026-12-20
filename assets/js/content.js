@@ -56,9 +56,13 @@
   function plain(text) { return str(text).replace(/\s*\n\s*/g, ' '); }
 
   // ---- Loading ------------------------------------------------------------
+  var lastChanged = 0;   // newest Last-Modified among the content files (ms)
   function load(name) {
     return fetch('content/' + name, { cache: 'no-cache' }).then(function (r) {
       if (!r.ok) throw { file: name, message: 'could not load the file (' + r.status + ')' };
+      // Remember when the file last changed, for "Last updated" in the footer.
+      var lm = Date.parse(r.headers.get('Last-Modified') || '');
+      if (!isNaN(lm)) lastChanged = Math.max(lastChanged, lm);
       return r.text();
     }).then(function (txt) {
       try { return jsyaml.load(txt) || {}; }
@@ -255,7 +259,19 @@
   }
 
   // ---- Go -----------------------------------------------------------------
+  // Footer: "Last updated 20 December 2026", from when the content files last
+  // changed (on GitHub Pages: when the site was last published).
+  function showUpdated() {
+    if (!lastChanged) return;
+    var d = new Date(lastChanged);
+    var t = $('#updated');
+    t.dateTime = d.toISOString().slice(0, 10);
+    t.textContent = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    $('#updated-wrap').hidden = false;
+  }
+
   function done() {
+    showUpdated();
     document.documentElement.classList.remove('content-loading');
     if (window.SiteInit) window.SiteInit();
   }
