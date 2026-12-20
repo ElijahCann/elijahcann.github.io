@@ -39,11 +39,13 @@
     # - Paper: TODO 
     - Code: https://github.com/ElijahCann/MASK-judge-evaluations
 
-# - title: Proving a bound on 
-#   summary: Ongoing research
-#   year: 2027
-#   tags: [AI Safety, Cryptography, Complexity Theory, Paper]
-#   body |
+- title: GPU noise in treaty verification
+  summary: > 
+    WIP. Finding a bound for permitted GPU noise in computation reruns
+    for treaty verification
+  year: 2027
+  tags: [AI Safety, Cryptography, Complexity Theory, Paper]
+  body: |
 #     My current project, aiming to provide a formal bound on TODO 
 
 - title: Data-centre network simulator
