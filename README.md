@@ -1,7 +1,5 @@
 # elijahcann.github.io
 
-Personal website. Plain HTML/CSS/JS — no build step, deployable as-is on GitHub Pages.
-
 ## Editing content
 
 **All text lives in [`content/`](content/README.md)** — see the guide there.
@@ -24,20 +22,9 @@ tools/make_images.py        Regenerates the preview image + icons (needs Pillow)
 .nojekyll                   Tells GitHub Pages to serve files untouched
 ```
 
-GitHub Pages lets browsers cache files for about 10 minutes, so after pushing a CSS/JS
-change, returning visitors may see the old version briefly (a hard refresh skips it).
-
 ## Local preview
 
 ```sh
 python3 -m http.server 8000
 # open http://localhost:8000
 ```
-
-## Deploy
-
-Push to the `main` branch of the `elijahcann.github.io` repo, then in
-**Settings → Pages** set the source to *Deploy from a branch → main / (root)*.
-
-If the site ends up on a different domain, update the `og:url`, `og:image`
-and `canonical` URLs in `index.html`.
