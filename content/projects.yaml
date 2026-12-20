@@ -55,32 +55,3 @@
   year: 2026
   tags: [C++, Simulation, Algorithms]
   body: | # TODO: 
-
-# ── PLACEHOLDERS: for previewing the card grid. Delete these four. ──────────
-
-- title: Placeholder project one
-  summary: Stand-in card to fill out the grid while choosing colours.
-  year: 2026
-  tags: [Placeholder]
-  body: |
-    This is placeholder text so the card opens. Delete this project from
-    content/projects.yaml when you're done.
-
-- title: Placeholder project two
-  summary: Another stand-in, with a slightly longer one-line summary to test wrapping.
-  year: 2025
-  tags: [Placeholder]
-  body: |
-    Placeholder text.
-
-- title: Placeholder project three
-  summary: Stand-in card with no write-up yet.
-  year: 2025
-  tags: [Placeholder]
-
-- title: Placeholder project four
-  summary: Stand-in card to complete the third row.
-  year: 2024
-  tags: [Placeholder]
-  body: |
-    Placeholder text.
