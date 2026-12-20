@@ -147,9 +147,28 @@
 
   // ---- Work ---------------------------------------------------------------
   function isCurrent(e) { return e.end == null || e.end === '' || /^present$/i.test(str(e.end)); }
-  function years(e) {                // 2024 – Present  ·  2022 – 2024  ·  2024
-    if (!isCurrent(e) && str(e.end) === str(e.start)) return str(e.start);
-    return str(e.start) + ' – ' + (isCurrent(e) ? 'Present' : str(e.end));
+  // A date is a year (2026), or a month and year: "Jun 2026", "June 2026" or 2026-06.
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function parseDate(v) {
+    if (v instanceof Date) return { y: v.getUTCFullYear(), m: v.getUTCMonth() };   // 2026-06-01
+    var s = str(v), m;
+    if ((m = /^(\d{4})-(\d{1,2})(?:-\d{1,2})?$/.exec(s)) && +m[2] >= 1 && +m[2] <= 12) return { y: +m[1], m: +m[2] - 1 };
+    if ((m = /^([a-z]{3,})\.?\s+(\d{4})$/i.exec(s))) {
+      var i = MONTHS.map(function (x) { return x.toLowerCase(); }).indexOf(m[1].slice(0, 3).toLowerCase());
+      if (i >= 0) return { y: +m[2], m: i };
+    }
+    if (/^\d{4}$/.test(s)) return { y: +s, m: null };
+    return { raw: s };                // anything else is shown as written
+  }
+  function fmtDate(d) { return d.raw != null ? d.raw : (d.m != null ? MONTHS[d.m] + ' ' : '') + d.y; }
+  // Jun – Aug 2026  ·  Sep 2025 – Jun 2026  ·  Sep 2026 – Present  ·  Jun 2026  ·  2024 – 2026  ·  2024
+  function years(e) {
+    var a = parseDate(e.start);
+    if (isCurrent(e)) return fmtDate(a) + ' – Present';
+    var b = parseDate(e.end);
+    if (fmtDate(a) === fmtDate(b)) return fmtDate(a);
+    if (a.raw == null && b.raw == null && a.y === b.y && a.m != null && b.m != null) return MONTHS[a.m] + ' – ' + fmtDate(b);
+    return fmtDate(a) + ' – ' + fmtDate(b);
   }
 
   function renderWork(work) {

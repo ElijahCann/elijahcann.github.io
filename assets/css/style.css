@@ -412,7 +412,7 @@ button.card:hover .card-more span { transform: translateX(3px); }
 .work-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--border); }
 .work-list > li { border-bottom: 1px solid var(--border); }
 .work-row summary, .work-static {
-  display: grid; grid-template-columns: 140px minmax(0, 1fr) auto; gap: 24px; align-items: baseline;
+  display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: 24px; align-items: baseline;
   padding: 22px 4px; cursor: pointer; list-style: none;
 }
 .work-static { cursor: default; }
@@ -427,7 +427,7 @@ button.card:hover .card-more span { transform: translateX(3px); }
 .work-row summary:hover .work-icon { color: var(--heading); }
 /* + becomes − as soon as a row starts opening, and back as soon as it starts closing */
 .work-row[open]:not(.is-closing) .work-icon::after { transform: rotate(0); }
-.work-body { padding: 0 4px 28px 168px; max-width: 900px; }
+.work-body { padding: 0 4px 28px 198px; max-width: 900px; }
 .work-body p:last-child { margin-bottom: 0; }
 .work-body a { border-bottom: 1px solid color-mix(in srgb, var(--link) 40%, transparent); }
 @media (max-width: 640px) {
