@@ -136,7 +136,10 @@
       var img = el('img');
       img.src = str(p.photo);
       img.alt = str(p.name);
-      img.loading = 'lazy';
+      // Loaded straight away (it's small): lazy-loading made it pop in after
+      // the About column had already faded in.
+      img.decoding = 'async';
+      img.width = img.height = 264;
       $('.portrait').appendChild(img);
     }
   }

@@ -140,7 +140,9 @@
         e.target.classList.add('is-in');
         reveal.unobserve(e.target);
       });
-    }, { rootMargin: '0px 0px -8% 0px' });
+    // Start as soon as any of it reaches the screen, so it's fading while it
+    // comes into view rather than sitting invisible in plain sight first.
+    }, { rootMargin: '0px 0px 0px 0px' });
     document.querySelectorAll('.reveal').forEach(function (n) { reveal.observe(n); });
 
     // ---- Project card border light -----------------------------------------
