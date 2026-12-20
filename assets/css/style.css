@@ -29,8 +29,8 @@
   --border-strong: #525c62;/* bg5 */
   --text:        #d3c6aa;  /* fg */
   --heading:     #ecdfc4;  /* bold_text */
-  --muted:       #9aa79d;  /* grey2 */
-  --faint:       #859289;  /* grey1 */
+  --muted:       #a4b1a7;  /* grey2, lifted to read on cards (4.6:1) */
+  --faint:       #97a49b;  /* between grey1 and grey2; page backgrounds only (4.6:1) */
   --link:        #83c092;  /* faded_aqua (dim_aqua is too dark for text here) */
   --link-hover:  #ebbcba;  /* rp_rose */
   --btn-bg:      #d3c6aa;  /* primary button: inverted ink */
@@ -79,7 +79,7 @@
   --text:        #3b464c;
   --heading:     #272f34;  /* bg1 */
   --muted:       #5f6b66;
-  --faint:       #75806f;
+  --faint:       #697464;  /* page background only (4.6:1); use --muted on cards and bands */
   --link:        #3d7d5c;  /* dim_aqua, darkened */
   --link-hover:  #a95a28;  /* dim_orange, darkened */
   --btn-bg:      #2f383e;  /* bg */
@@ -213,7 +213,11 @@ a:hover { color: var(--link-hover); }
   .menu-open .menu-icon::before { transform: translateY(-7px) rotate(-90deg); }
 
   /* slides down under the bar */
+  /* floats over the page (absolute), so opening/closing never moves the
+     layout, which would cancel the smooth scroll to a section on phones */
   .menu-panel {
+    position: absolute; left: 0; right: 0; top: 100%;
+    background: var(--bg); border-bottom: 1px solid var(--border); box-shadow: var(--shadow);
     display: grid; grid-template-rows: 0fr;
     transition: grid-template-rows .35s cubic-bezier(.2, .8, .2, 1), visibility 0s .35s;
     visibility: hidden;
@@ -380,14 +384,14 @@ button.card:hover {
   opacity: 0; transition: opacity .5s;
 }
 .cards.glow-on .card::after { opacity: 1; }
-.card-year { color: var(--faint); font-variant-numeric: tabular-nums; }
+.card-year { color: var(--muted); font-variant-numeric: tabular-nums; }
 .card h3 { font-size: 1.35rem; margin-bottom: 10px; }
 .card p { color: var(--muted); margin: 0 0 28px; }
 .card-more { margin-top: auto; color: var(--link); font-weight: 600; font-size: .92rem; transition: color .2s; }
 .card-more span { display: inline-block; transition: transform .2s; }
 button.card:hover .card-more { color: var(--card-hue); }   /* takes the card's colour */
 button.card:hover .card-more span { transform: translateX(3px); }
-.card-soon { margin-top: auto; color: var(--faint); font-size: .92rem; }
+.card-soon { margin-top: auto; color: var(--muted); font-size: .92rem; }
 
 /* Cards fading out (closing) or about to fade in (opening): see main.js */
 @media (prefers-reduced-motion: no-preference) {
@@ -449,7 +453,7 @@ button.card:hover .card-more span { transform: translateX(3px); }
    ========================================================================== */
 .site-footer { border-top: 1px solid var(--border); background: var(--bg-deep); padding: 56px 0 64px; font-size: .95rem; }
 .footer-inner { display: flex; justify-content: space-between; gap: 40px; flex-wrap: wrap; }
-.footer-note { color: var(--faint); margin: 6px 0 0; }
+.footer-note { color: var(--muted); margin: 6px 0 0; }
 .footer-cols { display: flex; gap: 72px; }
 .footer-cols ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; align-content: start; }
 .footer-cols a { color: var(--muted); }

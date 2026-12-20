@@ -6,6 +6,8 @@
  *
  * Tuning (in topo() below):
  *   HILL / SIGMA   height / width of the cursor hill
+ *   REF_W, SCALE_MIN/MAX  the spotlight (hill, fade, glow) is sized for a
+ *                  REF_W-wide hero and scales with the width, within these limits
  *   STEP           spacing between contour levels (smaller = more lines)
  *   CELL           drawing resolution in px (smaller = smoother, slower)
  *   accentLight(…, radius, strength) at the end of draw(): the glow
@@ -92,10 +94,16 @@
     var CELL = 7, STEP = 0.1, BASE = -1.5, MAJOR = 5;
     var HILL = 0.65, SIGMA = 115;  // low, broad swell rather than a sharp peak
     var FADE = 330, FLOOR = 0.05;  // px from the spotlight where the fade ends; what's left beyond it (0-1)
+    var GLOW = 260;                // px radius of the coloured light
+    // Those px sizes suit a REF_W-wide hero; scale them with the actual width so
+    // the spotlight isn't huge on a phone or tiny on a big monitor. Contour
+    // spacing is left alone, so line density looks the same everywhere.
+    var REF_W = 1440, SCALE_MIN = 0.55, SCALE_MAX = 1.5, k = 1;
     var cols, rows, field, w, h;
     var hill = { x: 0, y: 0, ready: false };
     return {
       resize: function (W, H) {
+        k = Math.min(SCALE_MAX, Math.max(SCALE_MIN, W / REF_W));
         w = W; h = H;
         cols = Math.ceil(w / CELL) + 1; rows = Math.ceil(h / CELL) + 1;
         field = new Float32Array(cols * rows);
@@ -104,7 +112,7 @@
         // Ease the hill toward the cursor so the terrain swells rather than jumps.
         if (!hill.ready) { hill.x = p.x; hill.y = p.y; hill.ready = true; }
         hill.x += (p.x - hill.x) * 0.035; hill.y += (p.y - hill.y) * 0.035;
-        var z = t * 0.025, s2 = 2 * SIGMA * SIGMA, i, j;
+        var z = t * 0.025, sig = SIGMA * k, s2 = 2 * sig * sig, i, j;
         for (j = 0; j < rows; j++) {
           for (i = 0; i < cols; i++) {
             var x = i * CELL, y = j * CELL, dx = x - hill.x, dy = y - hill.y;
@@ -153,10 +161,10 @@
         }
         ctx.lineCap = 'round';
         ctx.lineWidth = 1;
-        ctx.strokeStyle = fadingGrey(hill.x, hill.y, FADE, 0.26, FLOOR); ctx.stroke(minor);
-        ctx.strokeStyle = fadingGrey(hill.x, hill.y, FADE, 0.48, FLOOR); ctx.stroke(major);
+        ctx.strokeStyle = fadingGrey(hill.x, hill.y, FADE * k, 0.26, FLOOR); ctx.stroke(minor);
+        ctx.strokeStyle = fadingGrey(hill.x, hill.y, FADE * k, 0.48, FLOOR); ctx.stroke(major);
         ctx.lineWidth = 1.2;
-        ctx.strokeStyle = accentLight(hill.x, hill.y, 260, 0.75);
+        ctx.strokeStyle = accentLight(hill.x, hill.y, GLOW * k, 0.75);
         ctx.stroke(minor); ctx.stroke(major);
       }
     };
