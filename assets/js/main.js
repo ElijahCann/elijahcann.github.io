@@ -49,7 +49,6 @@
   // ---- Phone menu ------------------------------------------------------------
   (function menu() {
     var btn = document.querySelector('.menu-toggle');
-    var panel = document.getElementById('menu-panel');
     var nav = document.querySelector('.nav');
     function set(open) {
       btn.setAttribute('aria-expanded', open);
@@ -57,8 +56,9 @@
     }
     function isOpen() { return btn.getAttribute('aria-expanded') === 'true'; }
     btn.addEventListener('click', function () { set(!isOpen()); });
-    // Choosing a section closes it (the theme button leaves it open to see the change).
-    panel.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+    // Any link in the bar or menu (a section, or your name back to the top) closes
+    // it; the theme button leaves it open so you can see the change.
+    nav.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && isOpen()) { set(false); btn.focus(); }
     });
