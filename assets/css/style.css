@@ -340,6 +340,7 @@ a:hover { color: var(--link-hover); }
 }
 .cards > li { display: flex; }
 .cards > li[hidden] { display: none; }
+.cards { --glow-reach: 200px; }
 .card {
   display: flex; flex-direction: column; width: 100%;
   text-align: left; font: inherit; color: inherit;
@@ -375,7 +376,9 @@ button.card:hover {
 .card::after {
   content: ""; position: absolute; inset: -1px; pointer-events: none;
   border-radius: inherit; padding: 1px;
-  background: radial-gradient(500px circle at var(--mx, -999px) var(--my, -999px),
+  /* --glow-reach: how far from the cursor the light is visible (the gradient
+     is transparent from 40% of its radius). main.js reads it too. */
+  background: radial-gradient(calc(var(--glow-reach) / .4) circle at var(--mx, -999px) var(--my, -999px),
               color-mix(in srgb, var(--card-hue) var(--glow-edge), transparent), transparent 40%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;

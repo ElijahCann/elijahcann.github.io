@@ -136,15 +136,18 @@
 
     // ---- Project card border light -----------------------------------------
     // One pointer position drives every card, so the light flows across the gaps
-    // between them. It trails the cursor slightly for smoothness.
+    // between them; it trails the cursor slightly for smoothness. It's on whenever
+    // the cursor is within the light's reach (--glow-reach in style.css) of the
+    // grid, so it shows as you approach the cards, not only once you're over them.
     (function borderLight() {
       var grid = document.getElementById('project-cards');
       var cards = grid.querySelectorAll('.card');
       var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var target = { x: 0, y: 0 }, pos = { x: 0, y: 0 };
-      var frame = null, primed = false;
+      var frame = null, primed = false, on = false, mouse = null;
       var EASE = reduceMotion ? 1 : 0.2;
 
+      function reach() { return parseFloat(getComputedStyle(grid).getPropertyValue('--glow-reach')) || 200; }
       function paint() {
         pos.x += (target.x - pos.x) * EASE;
         pos.y += (target.y - pos.y) * EASE;
@@ -156,21 +159,35 @@
         var settled = Math.abs(target.x - pos.x) < 0.5 && Math.abs(target.y - pos.y) < 0.5;
         frame = settled ? null : requestAnimationFrame(paint);
       }
-      grid.addEventListener('pointermove', function (e) {
-        if (e.pointerType === 'touch') return;
-        target.x = e.clientX; target.y = e.clientY;
+      function setOn(v) {
+        if (v === on) return;
+        on = v;
+        grid.classList.toggle('glow-on', v);
+        if (!v) primed = false;
+      }
+      // Is the cursor within reach of the grid? (distance to its rectangle)
+      function update() {
+        if (!mouse) return setOn(false);
+        var r = grid.getBoundingClientRect();
+        var dx = Math.max(r.left - mouse.x, 0, mouse.x - r.right);
+        var dy = Math.max(r.top - mouse.y, 0, mouse.y - r.bottom);
+        if (Math.hypot(dx, dy) > reach()) return setOn(false);
+        target.x = mouse.x; target.y = mouse.y;
         if (!primed) { pos.x = target.x; pos.y = target.y; primed = true; } // no swoop-in from 0,0
-        grid.classList.add('glow-on');
+        setOn(true);
         if (!frame) frame = requestAnimationFrame(paint);
-      });
-      grid.addEventListener('pointerleave', function () {
-        grid.classList.remove('glow-on');
-        primed = false;
-      });
-      // Cards move under a stationary cursor when the page scrolls or a card lifts.
-      window.addEventListener('scroll', function () {
-        if (primed && !frame) frame = requestAnimationFrame(paint);
+      }
+      document.addEventListener('pointermove', function (e) {
+        if (e.pointerType === 'touch') return;
+        mouse = { x: e.clientX, y: e.clientY };
+        update();
       }, { passive: true });
+      // Cursor left the window.
+      document.addEventListener('mouseout', function (e) {
+        if (!e.relatedTarget) { mouse = null; update(); }
+      });
+      // The page scrolls (or cards move) under a still cursor.
+      window.addEventListener('scroll', update, { passive: true });
     })();
 
     // ---- Projects: two rows, then "Show all" -------------------------------
