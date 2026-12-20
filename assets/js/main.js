@@ -23,7 +23,7 @@
   function syncTheme() {
     var m = document.querySelector('meta[name="theme-color"]');
     if (m) m.content = getComputedStyle(root).getPropertyValue('--bg').trim();
-    document.querySelectorAll('.menu-theme-label').forEach(function (n) {
+    document.querySelectorAll('.theme-label').forEach(function (n) {
       n.textContent = currentTheme() === 'dark' ? 'Light mode' : 'Dark mode';
     });
   }

@@ -183,22 +183,17 @@ a:hover { color: var(--link-hover); }
 .nav-links a.is-active::after { transform: scaleX(1); }
 .nav-end { display: flex; align-items: center; gap: 12px; }
 
-.theme-toggle {
-  width: 38px; height: 38px; display: grid; place-items: center;
-  background: none; border: 1px solid var(--border); border-radius: 999px;
-  color: var(--muted); cursor: pointer; transition: color .2s, border-color .2s;
-}
-.theme-toggle:hover { color: var(--heading); border-color: var(--border-strong); }
-.theme-toggle svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-.theme-toggle .icon-moon { fill: currentColor; stroke: none; }
-.icon-sun { display: none; }
-:root[data-theme="light"] .icon-sun { display: block; }
-:root[data-theme="light"] .icon-moon { display: none; }
+/* Light/dark switch (footer + phone menu): shows the mode it switches TO,
+   matching its label ("Light mode" with a sun while dark) */
+.theme-switch svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; flex: none; }
+.theme-switch .icon-moon { fill: currentColor; stroke: none; display: none; }
+:root[data-theme="light"] .theme-switch .icon-sun { display: none; }
+:root[data-theme="light"] .theme-switch .icon-moon { display: block; }
 
 /* ---- Phone menu (below 720px the links, toggle and button move into it) ---- */
 .menu-toggle, .menu-panel { display: none; }
 @media (max-width: 720px) {
-  .nav-links, .nav-end .theme-toggle, .nav-cta { display: none; }
+  .nav-links, .nav-cta { display: none; }
   .nav-end { margin-left: auto; }
   .menu-toggle {
     display: grid; place-items: center; width: 42px; height: 42px; margin-right: -8px;
@@ -232,13 +227,7 @@ a:hover { color: var(--link-hover); }
     border-bottom: 1px solid var(--border);
   }
   .menu-theme { background: none; border-left: 0; border-right: 0; border-top: 0; border-bottom: 0; color: var(--muted); cursor: pointer; font-size: 1rem; }
-  .menu-theme svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-  .menu-theme .icon-moon { fill: currentColor; stroke: none; }
-  /* the menu shows the mode you'd switch TO, matching its label */
-  .menu-theme .icon-sun { display: block; }
-  .menu-theme .icon-moon { display: none; }
-  :root[data-theme="light"] .menu-theme .icon-sun { display: none; }
-  :root[data-theme="light"] .menu-theme .icon-moon { display: block; }
+  .menu-theme svg { width: 18px; height: 18px; }
 }
 @media (max-width: 720px) and (prefers-reduced-motion: reduce) {
   .menu-panel, .menu-icon, .menu-icon::before { transition: none; }
@@ -456,6 +445,11 @@ button.card:hover .card-more span { transform: translateX(3px); }
 .site-footer { border-top: 1px solid var(--border); background: var(--bg-deep); padding: 56px 0 64px; font-size: .95rem; }
 .footer-inner { display: flex; justify-content: space-between; gap: 40px; flex-wrap: wrap; }
 .footer-note { color: var(--muted); margin: 6px 0 0; }
+.footer-theme {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 0;
+  background: none; border: 0; color: var(--muted); font: inherit; font-size: .9rem; cursor: pointer;
+}
+.footer-theme:hover { color: var(--heading); }
 .footer-cols { display: flex; gap: 72px; }
 .footer-cols ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; align-content: start; }
 .footer-cols a { color: var(--muted); }
