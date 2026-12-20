@@ -416,6 +416,22 @@ button.card:hover .card-more span { transform: translateX(3px); }
 .panel-links a:hover { border-color: var(--link-hover); }
 @media (prefers-reduced-motion: reduce) { .panel[open], .panel[open]::backdrop { animation: none; } }
 
+/* ---- TEMPORARY: card colour picker (palette-lab.js) -------------------- */
+.pl-box {
+  position: fixed; left: 16px; bottom: 16px; z-index: 40; width: 300px;
+  padding: 12px 14px; background: var(--surface); border: 1px solid var(--border-strong);
+  border-radius: var(--radius); box-shadow: var(--shadow); font-size: .85rem;
+}
+.pl-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pl-label { color: var(--muted); }
+.pl-box select {
+  font: inherit; color: var(--heading); background: var(--bg); cursor: pointer;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-small); padding: 4px 6px;
+}
+.pl-swatches { display: flex; gap: 6px; margin-top: 10px; }
+.pl-dot { width: 22px; height: 22px; border-radius: 50%; }
+.pl-note { color: var(--faint); margin: 8px 0 0; line-height: 1.4; }
+
 /* ==========================================================================
    Scroll reveal (only when JS runs; off with reduced motion)
    ========================================================================== */

@@ -233,6 +233,8 @@
       host.appendChild(li);
     });
 
+    if (window.applyPaletteLab) window.applyPaletteLab();  // TEMPORARY colour picker
+
     // Fills the project panel; main.js opens it for #<slug> links.
     window.SiteProjects = {
       has: function (slug) { return !!(byslug[slug] && str(byslug[slug].body)); },
