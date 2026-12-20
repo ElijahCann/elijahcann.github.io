@@ -16,20 +16,57 @@
   });
   function notifyColours() { document.dispatchEvent(new Event('colourschange')); }
 
-  // ---- Theme toggle (dark is the default) -----------------------------------
+  // ---- Theme -----------------------------------------------------------------
+  // First visit: follow the device's light/dark setting (and keep following it).
+  // Once you press a toggle, your choice is remembered and wins.
   function currentTheme() { return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
-  function syncThemeColour() {
+  function syncTheme() {
     var m = document.querySelector('meta[name="theme-color"]');
     if (m) m.content = getComputedStyle(root).getPropertyValue('--bg').trim();
+    document.querySelectorAll('.menu-theme-label').forEach(function (n) {
+      n.textContent = currentTheme() === 'dark' ? 'Light mode' : 'Dark mode';
+    });
   }
-  document.querySelector('.theme-toggle').addEventListener('click', function () {
-    var next = currentTheme() === 'dark' ? 'light' : 'dark';
-    root.setAttribute('data-theme', next);
-    store('theme', next);
-    syncThemeColour();
+  function setTheme(t) {
+    root.setAttribute('data-theme', t);
+    syncTheme();
     notifyColours();
+  }
+  document.querySelectorAll('[data-theme-toggle]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      store('theme', next);
+      setTheme(next);
+    });
   });
-  syncThemeColour();
+  window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function (e) {
+    var saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (err) {}
+    if (!saved) setTheme(e.matches ? 'light' : 'dark');
+  });
+  syncTheme();
+
+  // ---- Phone menu ------------------------------------------------------------
+  (function menu() {
+    var btn = document.querySelector('.menu-toggle');
+    var panel = document.getElementById('menu-panel');
+    var nav = document.querySelector('.nav');
+    function set(open) {
+      btn.setAttribute('aria-expanded', open);
+      nav.classList.toggle('menu-open', open);
+    }
+    function isOpen() { return btn.getAttribute('aria-expanded') === 'true'; }
+    btn.addEventListener('click', function () { set(!isOpen()); });
+    // Choosing a section closes it (the theme button leaves it open to see the change).
+    panel.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && isOpen()) { set(false); btn.focus(); }
+    });
+    document.addEventListener('click', function (e) {
+      if (isOpen() && !nav.contains(e.target)) set(false);
+    });
+    window.matchMedia('(min-width: 721px)').addEventListener('change', function (e) { if (e.matches) set(false); });
+  })();
 
   // Everything below runs once content.js has filled the page from /content.
   var started = false;

@@ -28,14 +28,15 @@
   <link rel="icon" href="assets/favicon-192.png?v=6" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=6">
   <link rel="preload" href="assets/fonts/cabin-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=119">
+  <link rel="stylesheet" href="assets/css/style.css?v=120">
   <script>
     // Hide the page until content.js has filled it (avoids a flash of empty sections).
     document.documentElement.classList.add('content-loading', 'js');
-    // Apply the saved theme before paint (dark is the default).
+    // Theme before paint: your saved choice, else the device's light/dark setting.
     try {
-      var t = localStorage.getItem('theme');
-      if (t) document.documentElement.setAttribute('data-theme', t);
+      var t = localStorage.getItem('theme') ||
+        (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', t);
     } catch (e) {}
   </script>
 </head>
@@ -51,11 +52,30 @@
         <a href="#work">Work</a>
       </nav>
       <div class="nav-end">
-        <button class="theme-toggle" aria-label="Toggle light and dark mode">
+        <button class="theme-toggle" data-theme-toggle aria-label="Toggle light and dark mode">
           <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
           <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
         </button>
-        <a class="btn btn-primary btn-small" href="#contact">Get in touch</a>
+        <a class="btn btn-primary btn-small nav-cta" href="#contact">Get in touch</a>
+        <!-- Phones: the links above are hidden; this opens them in a menu -->
+        <button class="menu-toggle" aria-expanded="false" aria-controls="menu-panel" aria-label="Menu">
+          <span class="menu-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+    <div class="menu-panel" id="menu-panel">
+      <div class="menu-inner">
+        <nav class="wrap menu-links" aria-label="Sections">
+          <a href="#about">About</a>
+          <a href="#projects">Projects</a>
+          <a href="#work">Work</a>
+          <a href="#contact">Get in touch</a>
+          <button class="menu-theme" data-theme-toggle>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+            <span class="menu-theme-label"></span>
+          </button>
+        </nav>
       </div>
     </div>
   </header>
@@ -178,7 +198,7 @@
   </dialog>
 
   <script src="assets/vendor/js-yaml.min.js" defer></script>
-  <script src="assets/js/main.js?v=104" defer></script>
+  <script src="assets/js/main.js?v=105" defer></script>
   <script src="assets/js/content.js?v=109" defer></script>
   <script src="assets/js/hero.js?v=102" defer></script>
 </body>

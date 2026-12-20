@@ -195,9 +195,49 @@ a:hover { color: var(--link-hover); }
 :root[data-theme="light"] .icon-sun { display: block; }
 :root[data-theme="light"] .icon-moon { display: none; }
 
+/* ---- Phone menu (below 720px the links, toggle and button move into it) ---- */
+.menu-toggle, .menu-panel { display: none; }
 @media (max-width: 720px) {
-  .nav-links { display: none; }
+  .nav-links, .nav-end .theme-toggle, .nav-cta { display: none; }
   .nav-end { margin-left: auto; }
+  .menu-toggle {
+    display: grid; place-items: center; width: 42px; height: 42px; margin-right: -8px;
+    background: none; border: 0; border-radius: 999px; color: var(--heading); cursor: pointer;
+  }
+  .menu-toggle:hover { background: var(--surface); }
+  /* two lines that turn into an × */
+  .menu-icon, .menu-icon::before { display: block; width: 20px; height: 1.5px; background: currentColor; transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+  .menu-icon { position: relative; transform: translateY(-3.5px); }
+  .menu-icon::before { content: ""; position: absolute; left: 0; top: 7px; }
+  .menu-open .menu-icon { transform: translateY(0) rotate(45deg); }
+  .menu-open .menu-icon::before { transform: translateY(-7px) rotate(-90deg); }
+
+  /* slides down under the bar */
+  .menu-panel {
+    display: grid; grid-template-rows: 0fr;
+    transition: grid-template-rows .35s cubic-bezier(.2, .8, .2, 1), visibility 0s .35s;
+    visibility: hidden;
+  }
+  .menu-open .menu-panel { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+  .menu-open { border-bottom-color: var(--border); background: var(--bg); }
+  .menu-inner { overflow: hidden; }
+  .menu-links { display: flex; flex-direction: column; padding-top: 4px; padding-bottom: 20px; }
+  .menu-links a, .menu-theme {
+    display: flex; align-items: center; gap: 12px; padding: 14px 0;
+    color: var(--heading); font: inherit; font-size: 1.15rem; text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .menu-theme { background: none; border-left: 0; border-right: 0; border-top: 0; border-bottom: 0; color: var(--muted); cursor: pointer; font-size: 1rem; }
+  .menu-theme svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .menu-theme .icon-moon { fill: currentColor; stroke: none; }
+  /* the menu shows the mode you'd switch TO, matching its label */
+  .menu-theme .icon-sun { display: block; }
+  .menu-theme .icon-moon { display: none; }
+  :root[data-theme="light"] .menu-theme .icon-sun { display: none; }
+  :root[data-theme="light"] .menu-theme .icon-moon { display: block; }
+}
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) {
+  .menu-panel, .menu-icon, .menu-icon::before { transition: none; }
 }
 
 /* ==========================================================================
@@ -206,6 +246,7 @@ a:hover { color: var(--link-hover); }
 .hero {
   position: relative; overflow: hidden;
   min-height: min(calc(100vh - 68px), 820px);
+  min-height: min(calc(100svh - 68px), 820px);  /* phones: ignore the hiding address bar */
   display: flex; align-items: center;
   padding: 80px 0 96px;
 }
@@ -419,7 +460,7 @@ button.card:hover .card-more span { transform: translateX(3px); }
    Project panel
    ========================================================================== */
 .panel {
-  width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 64px);
+  width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 64px); max-height: calc(100svh - 64px);
   padding: 48px clamp(24px, 5vw, 56px); border: 1px solid var(--border);
   border-radius: var(--radius); background: var(--surface); color: var(--text);
   box-shadow: var(--shadow);
@@ -467,6 +508,6 @@ button.card:hover .card-more span { transform: translateX(3px); }
 /* ==========================================================================
    404 page
    ========================================================================== */
-.nf { min-height: 100vh; display: grid; place-content: center; text-align: left; padding: 24px; }
+.nf { min-height: 100vh; min-height: 100svh; display: grid; place-content: center; text-align: left; padding: 24px; }
 .nf h1 { font-size: clamp(2.4rem, 6vw, 3.6rem); letter-spacing: -0.035em; margin-bottom: 12px; }
 .nf p { color: var(--muted); margin-bottom: 28px; }
