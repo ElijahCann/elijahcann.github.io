@@ -137,8 +137,12 @@
     var reveal = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
-        e.target.classList.add('is-in');
-        reveal.unobserve(e.target);
+        var n = e.target;
+        n.classList.add('is-in');
+        reveal.unobserve(n);
+        // Once faded in, drop the reveal styles so it's an ordinary element
+        // again (no leftover layer for the browser to re-draw on later passes).
+        setTimeout(function () { n.classList.remove('reveal', 'is-in'); n.style.transitionDelay = ''; }, 1500);
       });
     // Start as soon as any of it reaches the screen, so it's fading while it
     // comes into view rather than sitting invisible in plain sight first.
