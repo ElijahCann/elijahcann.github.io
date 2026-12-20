@@ -39,7 +39,7 @@
 - title: Word-association therapy app
   summary: Helping people with aphasia rebuild word connections
   year: 2026
-  tags: [Healthcare, Data, Web]
+  tags: [Web dev, Data, Healthcare]
   body: |
     Built a data pipeline cleaning and restructuring a word-association dataset (12,000+ cue words, ~1.2M associations) into SQL/JSON, powering a clinically deployed web-app generating millions of practice questions for 150+ aphasic patients.
 
