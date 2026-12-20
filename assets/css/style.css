@@ -86,8 +86,8 @@
   --eyebrow:     #4c67a3;  /* same as --blue */
   --underline:   #d77f48;  /* dim_orange */
   --focus:       #4c67a3;
-  --warm-glow:   #dbbc7f;  /* faded_yellow: sunlit corner */
-  --warm-glow-strength: 30%;
+  --warm-glow:   #d77f48;  /* dim_orange: a warm corner that shows on cream */
+  --warm-glow-strength: 24%;
   --glow-edge:   100%;
   --card-lift:   #ffffff;  /* brighter than the cream card, so hover lifts */
   --card-wash:   0%;       /* the dark light-mode hues would only grey it */
@@ -338,9 +338,9 @@ button.card:hover {
 .card-year { color: var(--faint); font-variant-numeric: tabular-nums; }
 .card h3 { font-size: 1.35rem; margin-bottom: 10px; }
 .card p { color: var(--muted); margin: 0 0 28px; }
-.card-more { margin-top: auto; color: var(--link); font-weight: 600; font-size: .92rem; }
+.card-more { margin-top: auto; color: var(--link); font-weight: 600; font-size: .92rem; transition: color .2s; }
 .card-more span { display: inline-block; transition: transform .2s; }
-button.card:hover .card-more { color: var(--link-hover); }
+button.card:hover .card-more { color: var(--card-hue); }   /* takes the card's colour */
 button.card:hover .card-more span { transform: translateX(3px); }
 .card-soon { margin-top: auto; color: var(--faint); font-size: .92rem; }
 
