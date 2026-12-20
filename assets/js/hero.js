@@ -103,6 +103,43 @@
     var REF_W = 1440, SCALE_MIN = 0.55, SCALE_MAX = 1.5, k = 1;
     var cols, rows, field, w, h;
     var hill = { x: 0, y: 0, ready: false };
+
+    // The terrain (the noise) drifts very slowly, so rather than recompute it at
+    // every point every frame, take a snapshot every KEY seconds and blend
+    // between the two either side of now. The next snapshot is built a few rows
+    // per frame so no single frame does a lot of work. Only the cursor hill,
+    // which moves quickly, is worked out fresh each frame.
+    var KEY = 0.25;
+    var snapA = null, snapB, snapN, tA, tB, tN, built;
+    function terrainRow(arr, j, z) {
+      var y = j * CELL, base = j * cols;
+      for (var i = 0; i < cols; i++) {
+        var x = i * CELL;
+        arr[base + i] = noise(x * 0.0055, y * 0.0055, z) + 0.45 * noise(x * 0.012 + 40, y * 0.012, z * 1.6);
+      }
+    }
+    function snapshot(arr, tt) { for (var j = 0; j < rows; j++) terrainRow(arr, j, tt * 0.025); }
+    function initSnaps(t) {
+      var n = cols * rows;
+      snapA = new Float32Array(n); snapB = new Float32Array(n); snapN = new Float32Array(n);
+      tA = Math.floor(t / KEY) * KEY; tB = tA + KEY; tN = tB + KEY;
+      snapshot(snapA, tA); snapshot(snapB, tB); snapshot(snapN, tN);
+      built = rows;
+    }
+    function terrainAt(t) {
+      if (!snapA || t < tA || t - tA > 2 * KEY) initSnaps(t);   // start, resize, or after a pause
+      if (t >= tB) {                       // move on to the next pair of snapshots
+        while (built < rows) terrainRow(snapN, built++, tN * 0.025);
+        var old = snapA;
+        snapA = snapB; snapB = snapN; snapN = old;
+        tA = tB; tB = tN; tN = tB + KEY; built = 0;
+      }
+      // Build the next snapshot gradually, finishing by 75% of the interval.
+      var want = Math.min(rows, Math.ceil(rows * ((t - tA) / KEY) / 0.75));
+      while (built < want) terrainRow(snapN, built++, tN * 0.025);
+      var u = (t - tA) / KEY;
+      for (var q = 0, n = field.length; q < n; q++) field[q] = snapA[q] + (snapB[q] - snapA[q]) * u;
+    }
     return {
       resize: function (W, H) {
         k = Math.min(SCALE_MAX, Math.max(SCALE_MIN, W / REF_W));
@@ -110,54 +147,60 @@
         CELL = W < SMALL_W ? CELL_SMALL : 7;
         cols = Math.ceil(w / CELL) + 1; rows = Math.ceil(h / CELL) + 1;
         field = new Float32Array(cols * rows);
+        snapA = null;   // sizes changed: rebuild the terrain snapshots
       },
       draw: function (t, p) {
         // Ease the hill toward the cursor so the terrain swells rather than jumps.
         if (!hill.ready) { hill.x = p.x; hill.y = p.y; hill.ready = true; }
         hill.x += (p.x - hill.x) * 0.035; hill.y += (p.y - hill.y) * 0.035;
-        var z = t * 0.025, sig = SIGMA * k, s2 = 2 * sig * sig, i, j;
-        for (j = 0; j < rows; j++) {
-          for (i = 0; i < cols; i++) {
-            var x = i * CELL, y = j * CELL, dx = x - hill.x, dy = y - hill.y;
-            field[j * cols + i] =
-              noise(x * 0.0055, y * 0.0055, z) +
-              0.45 * noise(x * 0.012 + 40, y * 0.012, z * 1.6) +
-              HILL * Math.exp(-(dx * dx + dy * dy) / s2);
+        var sig = SIGMA * k, s2 = 2 * sig * sig, i, j;
+        terrainAt(t);
+        // Add the hill, only where it's big enough to matter: beyond 3.5 widths
+        // it's under 0.002, far below the 0.1 spacing between contour levels.
+        var reach = 3.5 * sig;
+        var i0 = Math.max(0, Math.floor((hill.x - reach) / CELL)), i1 = Math.min(cols - 1, Math.ceil((hill.x + reach) / CELL));
+        var j0 = Math.max(0, Math.floor((hill.y - reach) / CELL)), j1 = Math.min(rows - 1, Math.ceil((hill.y + reach) / CELL));
+        for (j = j0; j <= j1; j++) {
+          for (i = i0; i <= i1; i++) {
+            var dx = i * CELL - hill.x, dy = j * CELL - hill.y;
+            field[j * cols + i] += HILL * Math.exp(-(dx * dx + dy * dy) / s2);
           }
         }
-        var minor = new Path2D(), major = new Path2D();
+        var minor = new Path2D(), major = new Path2D(), path;
+        var a, b, c, d, x0, y0, L;
+        // Where contour level L crosses cell edge e (0 top, 1 right, 2 bottom,
+        // 3 left), by linear interpolation; starts a segment or ends it.
+        function edge(e, start) {
+          var x, y;
+          if (e === 0) { x = x0 + CELL * (L - a) / (b - a); y = y0; }
+          else if (e === 1) { x = x0 + CELL; y = y0 + CELL * (L - b) / (c - b); }
+          else if (e === 2) { x = x0 + CELL * (L - d) / (c - d); y = y0 + CELL; }
+          else { x = x0; y = y0 + CELL * (L - a) / (d - a); }
+          if (start) path.moveTo(x, y); else path.lineTo(x, y);
+        }
+        function seg(e1, e2) { edge(e1, true); edge(e2, false); }
         for (j = 0; j < rows - 1; j++) {
           for (i = 0; i < cols - 1; i++) {
-            var a = field[j * cols + i], b = field[j * cols + i + 1];
-            var c = field[(j + 1) * cols + i + 1], d = field[(j + 1) * cols + i];
+            a = field[j * cols + i]; b = field[j * cols + i + 1];
+            c = field[(j + 1) * cols + i + 1]; d = field[(j + 1) * cols + i];
             var lo = Math.min(a, b, c, d), hi = Math.max(a, b, c, d);
-            var x0 = i * CELL, y0 = j * CELL;
+            x0 = i * CELL; y0 = j * CELL;
             for (var n = Math.ceil((lo - BASE) / STEP); BASE + n * STEP <= hi; n++) {
-              var L = BASE + n * STEP;
+              L = BASE + n * STEP;
               var idx = (a > L ? 8 : 0) | (b > L ? 4 : 0) | (c > L ? 2 : 0) | (d > L ? 1 : 0);
               if (idx === 0 || idx === 15) continue;
-              var path = n % MAJOR === 0 ? major : minor;
-              // Edge crossing points (linear interpolation).
-              var T = function () { return [x0 + CELL * (L - a) / (b - a), y0]; };
-              var R = function () { return [x0 + CELL, y0 + CELL * (L - b) / (c - b)]; };
-              var B = function () { return [x0 + CELL * (L - d) / (c - d), y0 + CELL]; };
-              var Lf = function () { return [x0, y0 + CELL * (L - a) / (d - a)]; };
-              var segs;
+              path = n % MAJOR === 0 ? major : minor;
               switch (idx) {
-                case 1: case 14: segs = [Lf(), B()]; break;
-                case 2: case 13: segs = [B(), R()]; break;
-                case 3: case 12: segs = [Lf(), R()]; break;
-                case 4: case 11: segs = [T(), R()]; break;
-                case 6: case 9:  segs = [T(), B()]; break;
-                case 7: case 8:  segs = [T(), Lf()]; break;
+                case 1: case 14: seg(3, 2); break;
+                case 2: case 13: seg(2, 1); break;
+                case 3: case 12: seg(3, 1); break;
+                case 4: case 11: seg(0, 1); break;
+                case 6: case 9:  seg(0, 2); break;
+                case 7: case 8:  seg(0, 3); break;
                 // Saddles: resolve with the cell-centre value so the choice is
                 // consistent frame to frame (otherwise lines flicker/jump).
-                case 5:  segs = (a + b + c + d) / 4 > L ? [T(), Lf(), B(), R()] : [T(), R(), Lf(), B()]; break;
-                case 10: segs = (a + b + c + d) / 4 > L ? [T(), R(), Lf(), B()] : [T(), Lf(), B(), R()]; break;
-              }
-              for (var s = 0; s < segs.length; s += 2) {
-                path.moveTo(segs[s][0], segs[s][1]);
-                path.lineTo(segs[s + 1][0], segs[s + 1][1]);
+                case 5:  if ((a + b + c + d) / 4 > L) { seg(0, 3); seg(2, 1); } else { seg(0, 1); seg(3, 2); } break;
+                case 10: if ((a + b + c + d) / 4 > L) { seg(0, 1); seg(3, 2); } else { seg(0, 3); seg(2, 1); } break;
               }
             }
           }
