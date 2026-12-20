@@ -29,7 +29,6 @@
   start: Jan 2027
   end: present
   summary: >
-    Write-up coming soon
 
 - type: experience
   title: Research Resident
@@ -64,7 +63,7 @@
     implement into the h5bench suite. Implemented automatic testing of hydroschemes
     in a team of 4. 
 
-    Performed maintainence on the COSMA cluster, including loading memory racks,
+    Performed maintenance on the COSMA cluster, including loading memory racks,
     upgrading server hardware and rebooting nodes. 
 
 - type: education
@@ -73,7 +72,7 @@
   start: 2026
   end: present
   summary: >
-    First year.
+    First year. 91% average across assessments.
 
 - type: experience
   title: Web App Developer
