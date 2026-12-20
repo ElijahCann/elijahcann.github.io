@@ -185,6 +185,10 @@ a:hover { color: var(--link-hover); }
 
 /* Light/dark switch (footer + phone menu): shows the mode it switches TO,
    matching its label ("Light mode" with a sun while dark) */
+/* Theme change: the whole page cross-fades (see setTheme in main.js) */
+::view-transition-old(root), ::view-transition-new(root) {
+  animation-duration: .45s; animation-timing-function: cubic-bezier(.4, 0, .2, 1);
+}
 .theme-switch svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; flex: none; }
 .theme-switch .icon-moon { fill: currentColor; stroke: none; display: none; }
 :root[data-theme="light"] .theme-switch .icon-sun { display: none; }

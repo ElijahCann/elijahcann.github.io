@@ -27,10 +27,19 @@
       n.textContent = currentTheme() === 'dark' ? 'Light mode' : 'Dark mode';
     });
   }
-  function setTheme(t) {
+  function applyTheme(t) {
     root.setAttribute('data-theme', t);
     syncTheme();
     notifyColours();
+  }
+  // Cross-fade the whole page between the two themes (View Transitions; the
+  // timing is in style.css). Browsers without it, or with reduced motion on,
+  // just switch.
+  function setTheme(t) {
+    if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      applyTheme(t); return;
+    }
+    document.startViewTransition(function () { applyTheme(t); });
   }
   document.querySelectorAll('[data-theme-toggle]').forEach(function (b) {
     b.addEventListener('click', function () {
