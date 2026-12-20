@@ -234,7 +234,9 @@
   // spotlight is resting or drifting we draw only FPS times a second (half the
   // work, no visible difference); while it's sweeping fast to catch the cursor
   // we draw every frame, so big moves stay smooth.
-  var FPS = 30, FAST_PX = 1.5, lastDraw = 0;
+  // Idle wandering moves ~2-3.6px/frame (1440-2560px wide); catching up with
+  // the cursor starts around 15-20px/frame. 4 sits between the two.
+  var FPS = 30, FAST_PX = 4, lastDraw = 0;
   function loop(now) {
     if (!running) return;
     var interval = hero.speed() > FAST_PX ? 0 : 1000 / FPS - 2;
