@@ -26,16 +26,16 @@
 - type: experience
   title: Research Extension
   org: Impact First
-  start: 2027
-  end: 2027
+  start: Jan 2027
+  end: present
   summary: >
     Write-up coming soon
 
 - type: experience
   title: Research Resident
   org: Impact First
-  start: 2026
-  end: 2026
+  start: Oct 2026
+  end: Dec 2026
   summary: >
     Performed empirical AI safety research evaluating the robustness of MASK, a 
     leading honesty benchmark. Developed a pipeline to make API calls and coworked
@@ -46,8 +46,8 @@
 - type: experience
   title: High Performance Computing Intern
   org: Durham University
-  start: 2026
-  end: 2026
+  start: Jul 2026
+  end: Sep 2026
   summary: | 
     Modelled COSMA-style job allocation as a graph allocation problem over a network of
     160 processors and 5 memory units, with half-duplex switch constraints, using BFS
@@ -78,8 +78,8 @@
 - type: experience
   title: Web App Developer
   org: North East Trust for Aphasia
-  start: 2026
-  end: 2026
+  start: Jan 2026
+  end: Apr 2026
   summary: >
     Worked with a clinician to develop a web app for use in aphasia therapy.
     Pulled, cleaned and formatted data from the Small World of Words database to
@@ -89,8 +89,8 @@
 - type: experience
   title: Research Student
   org: Durham University – Dept. of Mathematical Sciences
-  start: 2025
-  end: 2025
+  start: Jul 2025
+  end: Jul 2025
   summary: >
     Investigated the quantum Fourier transform’s computational advantage via
     representation theory of finite Abelian groups, deriving that it arises from the
