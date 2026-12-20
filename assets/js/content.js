@@ -136,9 +136,10 @@
       var img = el('img');
       img.src = str(p.photo);
       img.alt = str(p.name);
-      // Loaded straight away (it's small): lazy-loading made it pop in after
-      // the About column had already faded in.
-      img.decoding = 'async';
+      // Loaded straight away (it's small), and drawn in the same frame as the
+      // text around it: lazy loading or async decoding let Safari show the
+      // page first and pop the photo in a moment later.
+      img.decoding = 'sync';
       img.width = img.height = 264;
       $('.portrait').appendChild(img);
     }
