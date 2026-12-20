@@ -1,7 +1,7 @@
 """
 Regenerates the site's images:
 
-  assets/og-image.png          link-preview card (topographic lines + name)
+  assets/og-image.png          link-preview card (topographic lines, name, tagline)
   assets/apple-touch-icon.png  iOS home-screen icon (180x180)
   assets/favicon-32.png        browser tab icon
   assets/favicon-192.png       Android / large tab icon
@@ -11,7 +11,7 @@ Usage (needs Pillow):
   python3 -m pip install pillow
   python3 tools/make_images.py
 
-Edit NAME / URL / MONOGRAM below if they change. After regenerating, bump the
+Edit NAME / TAGLINE / URL / MONOGRAM below if they change. After regenerating, bump the
 ?v= on the icon links in index.html and 404.html so browsers drop cached copies.
 """
 import math
@@ -21,6 +21,7 @@ import random
 from PIL import Image, ImageDraw, ImageFont
 
 NAME = "Elijah Cann"
+TAGLINE = "Cryptography and complexity theory for AI safety"
 URL = "elijahcann.github.io"
 MONOGRAM = "EC"
 
@@ -33,29 +34,34 @@ def font(name, size):
     return ImageFont.truetype(os.path.join(HERE, "fonts", name), size)
 
 
-BG, TILE, BORDER = (13, 13, 15), (22, 22, 25), (37, 37, 42)
-TEXT, MUTED, ACCENT, FILL = (240, 239, 233), (142, 140, 134), (201, 144, 189), (143, 74, 131)
+# everrose dark, as on the site (assets/css/style.css)
+BG = (0x2f, 0x38, 0x3e)        # --bg
+HEADING = (0xec, 0xdf, 0xc4)   # --heading
+MUTED = (0x9a, 0xa7, 0x9d)     # --muted
+FAINT = (0x85, 0x92, 0x89)     # --faint
+LINE = (0x85, 0x92, 0x89)      # --topo-line
+GLOW = (0xeb, 0x6f, 0x92)      # --topo-glow (rp_love)
 
 
 # --------------------------------------------------------------------------
 # Icons
 # --------------------------------------------------------------------------
 def icon(size, rounded=True):
-    """Plum square with the monogram in Cabin, drawn at 8x then downsampled."""
+    """everrose-dark square with the monogram in cream Cabin, drawn at 8x then downsampled."""
     s = 8
     n = size * s
     img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     if rounded:
-        d.rounded_rectangle([0, 0, n - 1, n - 1], radius=int(n * 0.1), fill=FILL + (255,))
+        d.rounded_rectangle([0, 0, n - 1, n - 1], radius=int(n * 0.1), fill=BG + (255,))
     else:
-        d.rectangle([0, 0, n - 1, n - 1], fill=FILL + (255,))
+        d.rectangle([0, 0, n - 1, n - 1], fill=BG + (255,))
     f = font("cabin-600.ttf", int(n * 0.5))
     track = -0.04 * n * 0.5  # tight tracking, like the name on the site
     widths = [f.getlength(c) for c in MONOGRAM]
     x = (n - (sum(widths) + track * (len(MONOGRAM) - 1))) / 2
     for c, cw in zip(MONOGRAM, widths):
-        d.text((x, n * 0.53), c, font=f, fill=(255, 255, 255, 255), anchor="lm")
+        d.text((x, n * 0.53), c, font=f, fill=HEADING + (255,), anchor="lm")
         x += cw + track
     return img.resize((size, size), Image.LANCZOS)
 
@@ -110,31 +116,29 @@ def noise(x, y, z):
 
 
 def og_image():
+    """Full-bleed everrose dark, like the site's hero: contour lines on the right
+    fading toward the text, a rose glow at the 'cursor', name over tagline."""
     S = 2  # supersample
-    W, H = 1200 * S, 630 * S
-    M, R = 36 * S, 8 * S
-    img = Image.new("RGB", (W, H), BG)
+    W, H = 1200, 630
+    img = Image.new("RGB", (W * S, H * S), BG)
     d = ImageDraw.Draw(img, "RGBA")
-    d.rounded_rectangle([M, M, W - M, H - M], R, fill=TILE)
 
-    # Same parameters as the live effect; the "cursor hill" sits top-right.
+    # Same parameters as the live effect; the "cursor hill" sits right of centre.
     CELL, STEP, BASE, MAJOR = 7, 0.1, -1.5, 5
     HILL, SIGMA = 0.65, 115
-    hx, hy, Z = 860, 250, 3.7
-    x0, y0, x1, y1 = 36, 36, 1164, 594
-    cols = (x1 - x0) // CELL + 2
-    rows = (y1 - y0) // CELL + 2
+    hx, hy, Z = 975, 205, 3.7
+    cols = W // CELL + 2
+    rows = H // CELL + 2
     field = [[0.0] * cols for _ in range(rows)]
     for j in range(rows):
         for i in range(cols):
-            x, y = x0 + i * CELL, y0 + j * CELL
+            x, y = i * CELL, j * CELL
             dx, dy = x - hx, y - hy
             field[j][i] = (noise(x * 0.0055, y * 0.0055, Z)
                            + 0.45 * noise(x * 0.012 + 40, y * 0.012, Z * 1.6)
                            + HILL * math.exp(-(dx * dx + dy * dy) / (2 * SIGMA * SIGMA)))
 
-    # Lines fade with distance from the spotlight, as on the site (330px and 5%
-    # there; the distance is scaled up because this tile is wider).
+    # Lines fade with distance from the spotlight, as on the site.
     FADE, FLOOR = 460, 0.05
     STOPS = [(0, 1), (0.35, 0.8), (0.7, 0.25), (1, 0)]
 
@@ -144,22 +148,29 @@ def og_image():
             if p <= p1:
                 return FLOOR + (1 - FLOOR) * _lerp(k0, k1, (p - p0) / (p1 - p0))
 
+    def mask(x, y):
+        # The hero's CSS mask: faint on the left (behind the text), full from 70%
+        # across; and a fade over the bottom 30%.
+        t = x / W
+        mx = _lerp(0.12, 0.4, t / 0.35) if t < 0.35 else (_lerp(0.4, 1, (t - 0.35) / 0.35) if t < 0.7 else 1)
+        my = 1 if y < 0.7 * H else max(0.0, 1 - (y - 0.7 * H) / (0.3 * H))
+        return mx * my
+
     def style(xa, ya, xb, yb, major):
         mx, my = (xa + xb) / 2, (ya + yb) / 2
-        # keep the bottom-left (name area) calm
-        fadev = max(0.0, min(1.0, (500 - my) / 230)) if mx < 820 else max(0.0, min(1.0, (580 - my) / 120))
-        base_a = (0.48 if major else 0.26) * fadev * spotlight(math.hypot(mx - hx, my - hy))
-        k = max(0.0, 1 - math.hypot(mx - hx, my - hy) / 230) * 0.9
-        col = tuple(int(MUTED[c] + (ACCENT[c] - MUTED[c]) * min(1, k * 1.4)) for c in range(3))
-        alpha = max(base_a, k) * (fadev if k < 0.05 else 1)
-        return col + (int(255 * min(1, alpha)),)
+        dist = math.hypot(mx - hx, my - hy)
+        m = mask(mx, my)
+        base_a = (0.48 if major else 0.26) * spotlight(dist)
+        k = max(0.0, 1 - dist / 260) * 0.75          # rose light near the cursor
+        col = tuple(int(LINE[c] + (GLOW[c] - LINE[c]) * min(1, k * 1.4)) for c in range(3))
+        return col + (int(255 * min(1, max(base_a, k) * m)),)
 
     lines = []
     for j in range(rows - 1):
         for i in range(cols - 1):
             a, b, c, dd = field[j][i], field[j][i + 1], field[j + 1][i + 1], field[j + 1][i]
             lo, hi = min(a, b, c, dd), max(a, b, c, dd)
-            X0, Y0 = x0 + i * CELL, y0 + j * CELL
+            X0, Y0 = i * CELL, j * CELL
             n = math.ceil((lo - BASE) / STEP)
             while BASE + n * STEP <= hi:
                 L = BASE + n * STEP
@@ -184,18 +195,17 @@ def og_image():
         col = style(pa[0], pa[1], pb[0], pb[1], major)
         if col[3] < 3:
             continue
-        width = (1.4 if col[:3] != MUTED else 1.0) * S
+        width = (1.3 if col[:3] != LINE else 1.0) * S
         d.line([(pa[0] * S, pa[1] * S), (pb[0] * S, pb[1] * S)], fill=col, width=max(1, round(width)))
 
-    d.text((96 * S, 400 * S), NAME, font=font("cabin-600.ttf", 124 * S), fill=TEXT, anchor="ls")
-    d.text((100 * S, 470 * S), URL, font=font("cabin-400.ttf", 30 * S), fill=MUTED, anchor="ls")
+    # Name, then the tagline (45% of the name's size so it fits on one line), then the URL.
+    X = 96
+    name_size = 92
+    d.text((X * S, 300 * S), NAME, font=font("cabin-600.ttf", name_size * S), fill=HEADING, anchor="ls")
+    d.text((X * S, 372 * S), TAGLINE, font=font("cabin-400.ttf", round(name_size * 0.45) * S), fill=MUTED, anchor="ls")
+    d.text((X * S, 540 * S), URL, font=font("cabin-400.ttf", 28 * S), fill=FAINT, anchor="ls")
 
-    # clip to the rounded tile, then draw its border
-    mask = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([M, M, W - M, H - M], R, fill=255)
-    img = Image.composite(img, Image.new("RGB", (W, H), BG), mask)
-    ImageDraw.Draw(img).rounded_rectangle([M, M, W - M, H - M], R, outline=BORDER, width=2 * S)
-    img.resize((1200, 630), Image.LANCZOS).save(os.path.join(ASSETS, "og-image.png"), optimize=True)
+    img.resize((W, H), Image.LANCZOS).save(os.path.join(ASSETS, "og-image.png"), optimize=True)
     print("wrote assets/og-image.png")
 
 
