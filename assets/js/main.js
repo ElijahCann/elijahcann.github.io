@@ -4,6 +4,16 @@
   var root = document.documentElement;
 
   function store(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+  function jumpTo(y) { window.scrollTo({ top: y, behavior: 'instant' }); }
+
+  // ---- Scroll position on refresh -----------------------------------------
+  // The page is hidden until /content has loaded, so the browser's own restore
+  // would land on a half-built page. Remember the position here and put it back
+  // in SiteInit once everything is in place.
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.addEventListener('pagehide', function () {
+    try { sessionStorage.setItem('scrollY', String(window.scrollY)); } catch (e) {}
+  });
   function notifyColours() { document.dispatchEvent(new Event('colourschange')); }
 
   // ---- Theme toggle (dark is the default) -----------------------------------
@@ -142,7 +152,7 @@
           if (t0 === null) t0 = now;
           var k = Math.min(1, (now - t0) / DURATION), e = ease(k);
           grid.style.height = (from + (to - from) * e) + 'px';
-          if (scrollDelta) window.scrollTo(0, y0 + scrollDelta * e);
+          if (scrollDelta) jumpTo(y0 + scrollDelta * e);
           if (k < 1) return requestAnimationFrame(step);
           grid.style.height = grid.style.overflow = root.style.overflowAnchor = '';
           animating = false;
@@ -196,6 +206,7 @@
       if (!dlg || !P) return;
       var pushed = false;      // did we add the current #hash to history?
       var returnTo = null;     // where to put focus back after closing
+      var scrollAtOpen = null; // where the page was when the panel opened
 
       function track(hash) {   // visitor stats (no-op unless GoatCounter loaded)
         if (window.goatcounter && window.goatcounter.count) {
@@ -223,12 +234,22 @@
         if (!trigger || !P.has(trigger.dataset.open)) return;
         var url = '#' + trigger.dataset.open;
         returnTo = trigger;
+        if (!dlg.open) scrollAtOpen = window.scrollY;
         track(url);
         if (dlg.open) history.replaceState(null, '', url);
         else { history.pushState(null, '', url); pushed = true; }
         route();
       });
-      window.addEventListener('popstate', function () { pushed = false; route(); });
+      window.addEventListener('popstate', function () { pushed = false; route(); restore(); });
+      // Closing returns to exactly where the page was: going back in history must
+      // not scroll to a section the URL happened to name before.
+      function restore() {
+        if (dlg.open || scrollAtOpen === null) return;
+        var y = scrollAtOpen;
+        jumpTo(y);
+        requestAnimationFrame(function () { jumpTo(y); });  // after any browser scroll
+        scrollAtOpen = null;
+      }
 
       // Close: Esc (native), the ×, or a clean click outside.
       dlg.querySelector('.panel-close').addEventListener('click', function () { dlg.close(); });
@@ -246,12 +267,40 @@
         if (returnTo) { returnTo.focus({ preventScroll: true }); returnTo = null; }
         if (dlg.dataset.routerClose) { delete dlg.dataset.routerClose; return; }
         // User closed it: drop the #slug without jumping the page.
-        if (pushed) { pushed = false; history.back(); }
-        else history.replaceState(null, '', location.pathname + location.search);
+        if (pushed) { pushed = false; history.back(); }   // restore() runs on popstate
+        else { history.replaceState(null, '', location.pathname + location.search); restore(); }
       });
 
       // Direct link, e.g. yoursite/#word-association-therapy-app
       if (P.has(slugFromHash())) route();
+    })();
+
+    // ---- In-page links (#about, #projects, …) -----------------------------------
+    // Smooth-scroll there without adding a history entry, so the URL stays clean
+    // and Back/closing a project never jumps to a section clicked earlier.
+    var reduceMotionNav = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest('a[href^="#"]');
+      if (!a || a.classList.contains('skip')) return;
+      var target = document.getElementById(a.getAttribute('href').slice(1));
+      if (!target || target.tagName === 'DIALOG') return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: reduceMotionNav ? 'instant' : 'smooth' });
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    });
+
+    // ---- Initial scroll position -------------------------------------------------
+    // Refresh / Back from another page: where you were. A link to a section
+    // (yoursite/#work): that section. Otherwise the top.
+    (function initialScroll() {
+      var saved = null;
+      try { saved = sessionStorage.getItem('scrollY'); sessionStorage.removeItem('scrollY'); } catch (e) {}
+      var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      var returning = nav && (nav.type === 'reload' || nav.type === 'back_forward');
+      var hashTarget = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (returning && saved !== null) jumpTo(+saved);
+      else if (hashTarget && hashTarget.tagName !== 'DIALOG') hashTarget.scrollIntoView({ behavior: 'instant' });
     })();
 
     // ---- Footer year --------------------------------------------------------

@@ -103,8 +103,8 @@
    Base
    ========================================================================== */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* No global smooth scrolling: main.js smooth-scrolls in-page links itself, and
+   restoring the scroll position on refresh must be instant. */
 
 body {
   margin: 0;
