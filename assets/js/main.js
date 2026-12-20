@@ -197,6 +197,46 @@
       layout();
     })();
 
+    // ---- Work rows: slide open/closed -------------------------------------
+    // The rows are <details>, which open instantly. This animates the details'
+    // height and fades them; clicking again mid-way reverses from where it is.
+    (function workRows() {
+      var DURATION = 380;   // ms
+      var EASING = 'cubic-bezier(.2, .8, .2, 1)';
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      document.querySelectorAll('#work-all details.work-row').forEach(function (row) {
+        var summary = row.querySelector('summary');
+        var body = row.querySelector('.work-body');
+        var anim = null;
+
+        summary.addEventListener('click', function (e) {
+          e.preventDefault();
+          var closing = row.open && !row.classList.contains('is-closing');
+          // Start from wherever it is now (mid-animation or at rest).
+          var start = row.open ? body.getBoundingClientRect().height : 0;
+          var startOpacity = anim ? getComputedStyle(body).opacity : (row.open ? 1 : 0);
+          if (anim) anim.cancel();
+
+          row.classList.toggle('is-closing', closing);
+          if (!closing) row.open = true;
+          var pad = getComputedStyle(body).paddingBottom;
+          var full = body.scrollHeight;   // includes the bottom padding
+
+          body.style.overflow = 'hidden';
+          anim = body.animate([
+            { height: start + 'px', opacity: startOpacity, paddingBottom: start ? pad : '0px' },
+            { height: (closing ? 0 : full) + 'px', opacity: closing ? 0 : 1, paddingBottom: closing ? '0px' : pad }
+          ], { duration: DURATION, easing: EASING });
+          anim.onfinish = function () {
+            if (closing) { row.open = false; row.classList.remove('is-closing'); }
+            body.style.overflow = '';
+            anim = null;
+          };
+        });
+      });
+    })();
+
     // ---- Project panel + URL routing ---------------------------------------
     // Each project opens at #<project-slug>, so it can be linked to directly and
     // the Back button closes it. Section links (#about etc.) just scroll.

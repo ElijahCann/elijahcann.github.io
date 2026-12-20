@@ -363,7 +363,8 @@ button.card:hover .card-more span { transform: translateX(3px); }
 .work-icon::after { transform: rotate(90deg); transition: transform .3s; }
 .work-row summary:hover .work-title { color: var(--link-hover); }
 .work-row summary:hover .work-icon { color: var(--heading); }
-.work-row[open] .work-icon::after { transform: rotate(0); }
+/* + becomes − as soon as a row starts opening, and back as soon as it starts closing */
+.work-row[open]:not(.is-closing) .work-icon::after { transform: rotate(0); }
 .work-body { padding: 0 4px 28px 168px; max-width: 900px; }
 .work-body p:last-child { margin-bottom: 0; }
 .work-body a { border-bottom: 1px solid color-mix(in srgb, var(--link) 40%, transparent); }
