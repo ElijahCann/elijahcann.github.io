@@ -24,34 +24,75 @@
 - title: Judge reliability in honesty benchmarks
   summary: Does LLM-judge error undermine the MASK benchmark?
   year: 2026
-  tags: [AI safety, Methodology, Write-up in progress]
+  tags: [AI safety, Methodology, Evals, Paper]
   body: |
-    Tested whether judge error undermines the validity of MASK, a leading LLM honesty benchmark, through a pre-registered study; using 600 blind hand labels and rerun noise, found judge choice shifts scores (p=0.0002), but metric and token-cap choices move them up to 10× more, so reporting these choices is vital for model honesty comparisons.
+    I tested whether judge error undermines the validity of MASK, a leading LLM 
+    honesty benchmark, through a pre-registered study; using 600 blind hand 
+    labels and rerun noise, found judge choice shifts scores (p=0.0002), but 
+    metric and token-cap choices move them up to 10× more, so reporting these 
+    choices is vital for model honesty comparisons.
 
-    Stress-tested my findings by auditing my labels and simulating 20% labeller noise, reporting which claims weakened.
+    Stress-tested my findings by auditing my labels and simulating 20% 
+    labeller noise, reporting which claims weakened. Presented findings at a 
+    poster evening.
+  links:
+    # - Paper: TODO 
+    - Code: https://github.com/ElijahCann/MASK-judge-evaluations
+
+# - title: Proving a bound on 
+#   summary: Ongoing research
+#   year: 2027
+#   tags: [AI Safety, Cryptography, Complexity Theory, Paper]
+#   body |
+#     My current project, aiming to provide a formal bound on TODO 
 
 - title: Data-centre network simulator
-  summary: Discrete-event simulation of data-centre networks # TODO: not in CV
+  summary: Discrete-event simulation of data-centre networks 
   year: 2026
-  tags: [C++, Simulation, Networks]
-  body: | # TODO:
+  tags: [HPC, C++, Simulation, Networks]
+  body: | 
+    Modelled COSMA-style job allocation as a graph allocation problem 
+    over a network of 160 processors and 5 memory units, with half-duplex 
+    switch constraints, using BFS based clustering to reduce data transfer 
+    times; validated the design against random allocation and naive wire 
+    serialisation baselines over 10,000 runs, reducing wire collisions by up to 
+    6.9×.
+
+    My graphical model was used in a 3D rendered showcase of the COSMA cluster 
+    to demonstrate data flow.
+  links:
+    - Code: https://github.com/ElijahCann/CosmaShowcaseCpp
 
 - title: Word-association therapy app
-  summary: Helping people with aphasia rebuild word connections
+  summary: Helping people with aphasia rebuild semantic connections
   year: 2026
   tags: [Web dev, Data, Healthcare]
   body: |
-    Built a data pipeline cleaning and restructuring a word-association dataset (12,000+ cue words, ~1.2M associations) into SQL/JSON, powering a clinically deployed web-app generating millions of practice questions for 150+ aphasic patients.
+    Built a data pipeline cleaning and restructuring a word-association 
+    dataset (12,000+ cue words, ~1.2M associations) into SQL/JSON, powering a 
+    clinically deployed web-app, that I designed in collaboration with a 
+    clinician, generating millions of practice questions for 150+ aphasic 
+    patients.
+  links:
+    - Website: https://word-link.co.uk
 
 - title: Educational LL(1) compiler
-  summary: A teaching compiler used in school classrooms
+  summary: A teaching compiler designed for use in A-level classrooms
   year: 2025
   tags: [C++, Compilers, Education]
   body: |
     Built an LL(1) compiler with a custom C-inspired grammar in C++, implementing static typing, semantic analysis and constant folding; adopted by a CS teacher as a teaching aid for classes of 30.
+  links: 
+    - Code: https://github.com/ElijahCann/Educational-Compiler
 
 - title: Fast Multipole N-body simulation
-  summary: Gravity simulation in C++, about 200× faster # TODO: not in CV
+  summary: Gravity simulation in C++
   year: 2026
   tags: [C++, Simulation, Algorithms]
-  body: | # TODO: 
+  body: | 
+    Implemented the Fast Multipole method in C++ to create a live 
+    visualisation with timesteps computed in O(n) time, reduced reliance on 
+    expensive binomial calls in an academic’s prototype to provide a mean 
+    speedup of 29.1× over 10,000 trials
+  links: 
+    - Code: https://github.com/AutumnIsilme/fmm-nbody

@@ -382,6 +382,7 @@
       if (!dlg || !P) return;
       var pushed = false;      // did we add the current #hash to history?
       var returnTo = null;     // where to put focus back after closing
+      var byPointer = false;   // opened by mouse/touch (not keyboard)?
       var scrollAtOpen = null; // where the page was when the panel opened
 
       function track(hash) {   // visitor stats (no-op unless GoatCounter loaded)
@@ -410,6 +411,7 @@
         if (!trigger || !P.has(trigger.dataset.open)) return;
         var url = '#' + trigger.dataset.open;
         returnTo = trigger;
+        byPointer = e.detail > 0;   // keyboard Enter/Space clicks have detail 0
         if (!dlg.open) scrollAtOpen = window.scrollY;
         track(url);
         if (dlg.open) history.replaceState(null, '', url);
@@ -440,7 +442,17 @@
         pressedOutside = false;
       });
       dlg.addEventListener('close', function () {
-        if (returnTo) { returnTo.focus({ preventScroll: true }); returnTo = null; }
+        // Put focus back on the card, but only show the focus ring to keyboard
+        // users: after a mouse/touch open it would linger as a stray outline.
+        if (returnTo) {
+          var card = returnTo;
+          returnTo = null;
+          if (byPointer) {
+            card.classList.add('no-ring');
+            card.addEventListener('blur', function () { card.classList.remove('no-ring'); }, { once: true });
+          }
+          card.focus({ preventScroll: true, focusVisible: !byPointer });
+        }
         if (dlg.dataset.routerClose) { delete dlg.dataset.routerClose; return; }
         // User closed it: drop the #slug without jumping the page.
         if (pushed) { pushed = false; history.back(); }   // restore() runs on popstate

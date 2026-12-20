@@ -131,6 +131,7 @@ p { margin: 0 0 1em; }
 a { color: var(--link); text-decoration: none; transition: color .15s, border-color .15s; }
 a:hover { color: var(--link-hover); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+.no-ring:focus-visible { outline: none; }  /* focus handed back after a mouse/touch action */
 ::selection { background: color-mix(in srgb, var(--blue) 30%, transparent); }
 
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 clamp(20px, 4vw, 40px); }
