@@ -17,7 +17,7 @@ assets/js/main.js           Theme toggle, nav highlight, scroll reveal, project 
 assets/js/hero.js           Topographic-lines animation behind the headline
 assets/vendor/js-yaml.min.js YAML parser (MIT)
 assets/og-image.png         Link-preview image (1200×630)
-assets/favicon-*.png        Tab icons (plus favicon.ico at the root)
+assets/icon-*.png           Tab icons (plus favicon.ico at the root)
 tools/make_images.py        Regenerates the preview image + icons (needs Pillow)
 .nojekyll                   Tells GitHub Pages to serve files untouched
 ```

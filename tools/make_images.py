@@ -2,14 +2,15 @@
 Regenerates the site's images:
 
   assets/og-image.png          link-preview card (topographic lines, name, tagline)
-  assets/apple-touch-icon.png  iOS home-screen icon (180x180)
-  assets/favicon-32.png        browser tab icon
-  assets/favicon-192.png       Android / large tab icon
+  assets/icon-180.png          iOS home-screen icon (apple-touch-icon)
+  assets/icon-32.png           browser tab icon
+  assets/icon-192.png          Android / large tab icon
   favicon.ico                  legacy tab icon (16/32/48), served from the site root
 
 Usage (needs Pillow):
   python3 -m pip install pillow
-  python3 tools/make_images.py
+  python3 tools/make_images.py            # icons + preview image
+  python3 tools/make_images.py --icons    # icons only
 
 Edit NAME / TAGLINE / URL / MONOGRAM below if they change. Browsers and link-preview
 services cache icons and preview images, so changes can take a while to show up.
@@ -40,7 +41,7 @@ HEADING = (0xec, 0xdf, 0xc4)   # --heading
 MUTED = (0x9a, 0xa7, 0x9d)     # --muted
 FAINT = (0x85, 0x92, 0x89)     # --faint
 LINE = (0x85, 0x92, 0x89)      # --topo-line
-EDGE = (0x52, 0x5c, 0x62)      # bg5: icon outline, so it shows on dark tab bars
+ROSE = (0xed, 0xa6, 0xc1)      # --rose: icon background
 GLOW = (0xeb, 0x6f, 0x92)      # --topo-glow (rp_love)
 
 
@@ -48,32 +49,32 @@ GLOW = (0xeb, 0x6f, 0x92)      # --topo-glow (rp_love)
 # Icons
 # --------------------------------------------------------------------------
 def icon(size, rounded=True):
-    """everrose-dark square with the monogram in cream Cabin, drawn at 8x then downsampled.
-    The rounded (tab) icons get a lighter outline so they don't vanish on dark tab bars."""
+    """Rose square with the monogram in everrose-dark Cabin, drawn at 8x then downsampled.
+    Rose reads clearly on both dark and light tab bars."""
     s = 8
     n = size * s
     img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     if rounded:
-        d.rounded_rectangle([0, 0, n - 1, n - 1], radius=int(n * 0.1), fill=BG + (255,),
-                            outline=EDGE + (255,), width=max(1, round(n * 0.045)))
+        d.rounded_rectangle([0, 0, n - 1, n - 1], radius=int(n * 0.18), fill=ROSE + (255,))
     else:
-        d.rectangle([0, 0, n - 1, n - 1], fill=BG + (255,))
-    f = font("cabin-600.ttf", int(n * 0.5))
-    track = -0.04 * n * 0.5  # tight tracking, like the name on the site
+        d.rectangle([0, 0, n - 1, n - 1], fill=ROSE + (255,))
+    size_px = int(n * 0.56)
+    f = font("cabin-600.ttf", size_px)
+    track = -0.04 * size_px  # tight tracking, like the name on the site
     widths = [f.getlength(c) for c in MONOGRAM]
     x = (n - (sum(widths) + track * (len(MONOGRAM) - 1))) / 2
     for c, cw in zip(MONOGRAM, widths):
-        d.text((x, n * 0.53), c, font=f, fill=HEADING + (255,), anchor="lm")
+        d.text((x, n * 0.53), c, font=f, fill=BG + (255,), anchor="lm")
         x += cw + track
     return img.resize((size, size), Image.LANCZOS)
 
 
 def icons():
     # iOS rounds the corners itself and wants an opaque square.
-    icon(180, rounded=False).convert("RGB").save(os.path.join(ASSETS, "apple-touch-icon.png"), optimize=True)
-    icon(32).save(os.path.join(ASSETS, "favicon-32.png"), optimize=True)
-    icon(192).save(os.path.join(ASSETS, "favicon-192.png"), optimize=True)
+    icon(180, rounded=False).convert("RGB").save(os.path.join(ASSETS, "icon-180.png"), optimize=True)
+    icon(32).save(os.path.join(ASSETS, "icon-32.png"), optimize=True)
+    icon(192).save(os.path.join(ASSETS, "icon-192.png"), optimize=True)
     icon(48).save(os.path.join(ROOT, "favicon.ico"), sizes=[(16, 16), (32, 32), (48, 48)])
     print("wrote icons")
 
@@ -213,5 +214,7 @@ def og_image():
 
 
 if __name__ == "__main__":
+    import sys
     icons()
-    og_image()
+    if "--icons" not in sys.argv:
+        og_image()
