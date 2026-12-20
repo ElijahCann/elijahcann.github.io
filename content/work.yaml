@@ -38,7 +38,7 @@
   org: Durham University
   start: 2026
   end: 2026
-  summary: > 
+  summary: | 
     Modelled COSMA-style job allocation as a graph allocation problem over a network of
     160 processors and 5 memory units, with half-duplex switch constraints, using BFS
     based clustering to reduce data transfer times; validated the design against random
