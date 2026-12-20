@@ -133,6 +133,34 @@
     window.addEventListener('resize', track);
     track();
 
+    // ---- Pinned About heading ------------------------------------------------
+    // The About heading and photo stay put while you read the bio. In Safari an
+    // always-sticky element is drawn separately and only once it's on screen, so
+    // it popped in late each time it scrolled back into view. Instead it's only
+    // made sticky once it's already on screen (so already drawn), at a point
+    // where that causes no jump, and goes back to normal once the section has
+    // left the screen.
+    (function pinAbout() {
+      var aside = document.querySelector('#about .split-aside'), split = document.querySelector('#about .split');
+      if (!aside || !split) return;
+      var pinned = false, queued = false;
+      function check() {
+        queued = false;
+        var r = split.getBoundingClientRect(), vh = window.innerHeight;
+        var pinTop = parseFloat(getComputedStyle(split).getPropertyValue('--pin-top')) || 0;
+        if (!pinned) {
+          // On screen, and not yet past the line it sticks at: nothing moves.
+          if (r.top >= pinTop && r.top < vh) { pinned = true; aside.classList.add('is-pinned'); }
+        } else if (r.bottom <= 0 || r.top >= vh) {
+          pinned = false; aside.classList.remove('is-pinned');   // off screen: unseen
+        }
+      }
+      function queue() { if (!queued) { queued = true; requestAnimationFrame(check); } }
+      window.addEventListener('scroll', queue, { passive: true });
+      window.addEventListener('resize', queue);
+      check();
+    })();
+
     // ---- Scroll reveal -------------------------------------------------------
     var reveal = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
