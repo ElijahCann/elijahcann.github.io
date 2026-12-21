@@ -39,10 +39,10 @@
     # - Paper: TODO 
     - Code: https://github.com/ElijahCann/MASK-judge-evaluations
 
-- title: GPU noise in treaty verification
+- title: Spot-Checking AI Compute
   summary: > 
-    WIP. Finding a bound for permitted GPU noise in computation reruns
-    for treaty verification
+    WIP. Proving how many random checks an inspector needs to catch a data centre
+    secretly running unauthorised AI workloads.
   year: 2027
   tags: [AI Safety, Cryptography, Complexity Theory, Paper]
   body: |
